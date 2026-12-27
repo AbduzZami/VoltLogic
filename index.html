@@ -44,10 +44,12 @@
   #right{grid-row:2;background:var(--panel);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
   #right h2{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 12px 6px;}
   #scopeBox{padding:0 12px;}
-  #scope{width:100%;height:140px;background:#0a0e18;border:1px solid var(--border);border-radius:6px;}
-  #scopeLegend{display:flex;flex-wrap:wrap;gap:8px;padding:6px 2px;font-size:11px;color:var(--muted);}
-  #scopeLegend span{display:flex;align-items:center;gap:4px;}
-  #scopeLegend i{width:10px;height:10px;border-radius:2px;display:inline-block;}
+  /* bench-scope look: dark bezel around a recessed screen, channel readouts underneath */
+  #scopeBezel{background:linear-gradient(#262c38,#161a22);border:1px solid #2e3544;border-radius:10px;padding:7px;box-shadow:0 2px 8px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);}
+  #scope{display:block;width:100%;aspect-ratio:4/3;height:auto;background:#030807;border-radius:4px;box-shadow:inset 0 0 18px rgba(0,0,0,.9);border:1px solid #000;}
+  #scopeLegend{display:flex;flex-direction:column;gap:3px;padding:6px 1px 2px;font:11px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);}
+  #scopeLegend .ch{display:flex;align-items:center;gap:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #scopeLegend .badge{color:#000;font-weight:700;border-radius:3px;padding:0 4px;}
   #readouts{padding:0 12px 8px;display:flex;flex-direction:column;gap:6px;}
   .ro-card{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-size:12px;}
   .ro-card .name{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;}
@@ -149,7 +151,7 @@
   <aside id="right">
     <h2>Oscilloscope</h2>
     <div id="scopeBox">
-      <canvas id="scope" width="560" height="140"></canvas>
+      <div id="scopeBezel"><canvas id="scope" width="560" height="420"></canvas></div>
       <div id="scopeLegend"></div>
     </div>
     <h2>Readouts</h2>
@@ -301,6 +303,21 @@ const DEFS = {
       label(ctx, fmtR(c.props.resistance), 1, -0.62,'#e7ecf7');
       dot(ctx,0,0); dot(ctx,2,0);
     }
+  },
+  diode: {
+    label:'Diode', cat:'Semiconductors', pins:[{name:'a',x:0,y:0},{name:'k',x:2,y:0}],
+    bbox:{x0:-0.3,y0:-0.55,x1:2.3,y1:0.55}, defaults:{vf:0.7},
+    draw(ctx,c,sim){ diodeBody(ctx,'plain',sim); label(ctx, nf(c.props.vf,2)+'V', 1, -0.62,'#e7ecf7'); dot(ctx,0,0); dot(ctx,2,0); }
+  },
+  zener: {
+    label:'Zener Diode', cat:'Semiconductors', pins:[{name:'a',x:0,y:0},{name:'k',x:2,y:0}],
+    bbox:{x0:-0.3,y0:-0.55,x1:2.3,y1:0.55}, defaults:{vf:0.7, vz:5.1},
+    draw(ctx,c,sim){ diodeBody(ctx,'zener',sim); label(ctx, 'Vz '+nf(c.props.vz,2)+'V', 1, -0.62,'#e7ecf7'); dot(ctx,0,0); dot(ctx,2,0); }
+  },
+  schottky: {
+    label:'Schottky Diode', cat:'Semiconductors', pins:[{name:'a',x:0,y:0},{name:'k',x:2,y:0}],
+    bbox:{x0:-0.3,y0:-0.55,x1:2.3,y1:0.55}, defaults:{vf:0.3},
+    draw(ctx,c,sim){ diodeBody(ctx,'schottky',sim); label(ctx, nf(c.props.vf,2)+'V', 1, -0.62,'#e7ecf7'); dot(ctx,0,0); dot(ctx,2,0); }
   },
   led: {
     label:'LED', cat:'Semiconductors', pins:[{name:'a',x:0,y:0},{name:'k',x:2,y:0}],
@@ -665,11 +682,11 @@ function labelText(ctx,txt,x,y,col,align){
    viewSettings: showNames / naming ('auto' | 'manual') / numberSingles / showValues — kept in this browser.
    Auto: names are derived on the fly from creation order per prefix, so deleting R1 renumbers R2 -> R1.
    Manual: each element stores its own c.name (editable in Properties); new parts get the next free number. */
-const NAME_PREFIX = { vsource:'E', isource:'I', resistor:'R', capacitor:'C', inductor:'L', potentiometer:'RV', led:'D',
+const NAME_PREFIX = { vsource:'E', isource:'I', resistor:'R', capacitor:'C', inductor:'L', potentiometer:'RV', led:'D', diode:'D', zener:'D', schottky:'D',
   switch:'S', pushbutton:'PB', fuse:'F', voltmeter:'VM', ammeter:'AM', and:'U', or:'U', not:'U', nand:'U', nor:'U', xor:'U', xnor:'U' };
 // where each element's name sits (local units) — the side opposite its value label
 const NAME_POS = { vsource:[1,1.05], isource:[1,1.05], resistor:[1,0.62], capacitor:[1,0.95], inductor:[1,0.6],
-  potentiometer:[1,1.35], led:[1,0.6], switch:[1,0.55], pushbutton:[1,0.85], fuse:[1,0.6],
+  potentiometer:[1,1.35], led:[1,0.6], diode:[1,0.62], zener:[1,0.62], schottky:[1,0.62], switch:[1,0.55], pushbutton:[1,0.85], fuse:[1,0.6],
   voltmeter:[-0.7,1,'right'], ammeter:[1,-0.95],
   and:[1.3,-0.9], or:[1.4,-0.9], nand:[1.3,-0.9], nor:[1.4,-0.9], xor:[1.4,-0.9], xnor:[1.4,-0.9], not:[1.5,-0.6] };
 let viewSettings = { showNames:true, naming:'auto', numberSingles:true, showValues:true };
@@ -697,6 +714,19 @@ function drawName(ctx, c){
   labelText(ctx, nm, pos[0], pos[1], '#ffd166', pos[2]);
 }
 function textC(ctx,txt,x,y,font){ ctx.save(); ctx.translate(x*GRID,y*GRID); ctx.rotate(-drawRot*Math.PI/2); ctx.fillStyle=ink('#8b97b8'); ctx.font=font||cfont(18); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,0,0); ctx.restore(); }
+// diode symbol: anode lead, filled triangle pointing to the cathode bar, cathode lead.
+// kind 'zener' bends the bar ends, 'schottky' hooks them. A conducting diode is outlined in green on the board.
+function diodeBody(ctx, kind, sim){
+  const on = !exportInk && sim && sim.state && sim.state!==0;
+  line(ctx,0,0,0.7,0); line(ctx,1.3,0,2,0);
+  ctx.beginPath(); mv(ctx,0.7,-0.32); lt(ctx,1.3,0); lt(ctx,0.7,0.32); ctx.closePath();
+  const fill = exportInk || (on ? '#3ddc97' : ctx.strokeStyle);
+  ctx.fillStyle = fill; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); mv(ctx,1.3,-0.32); lt(ctx,1.3,0.32);
+  if(kind==='zener'){ mv(ctx,1.3,-0.32); lt(ctx,1.18,-0.42); mv(ctx,1.3,0.32); lt(ctx,1.42,0.42); }
+  if(kind==='schottky'){ mv(ctx,1.3,-0.32); lt(ctx,1.42,-0.32); lt(ctx,1.42,-0.2); mv(ctx,1.3,0.32); lt(ctx,1.18,0.32); lt(ctx,1.18,0.2); }
+  ctx.stroke();
+}
 function gateBubble(ctx,x,y,r){ ctx.beginPath(); ar(ctx,x,y,r||0.18,0,Math.PI*2); ctx.stroke(); }
 function miniSign(ctx,x,y,ch){ uprightAt(ctx,x,y,()=>{ ctx.scale(1/drawScale,1/drawScale); ctx.fillStyle = ink(ch==='+' ? '#ff8a8a' : '#7ab8ff'); ctx.font=cfont(13,true); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ch,0,0); }); }
 function bigLabel(ctx,txt,x,y,col,align){ ctx.fillStyle=ink(col||'#e7ecf7'); ctx.font=cfont(14); ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.fillText(txt,x*GRID,y*GRID); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
@@ -800,6 +830,9 @@ const ICONS = {
   vsource: svgWrap(`<line x1="1" y1="9" x2="6" y2="9"/><circle cx="13" cy="9" r="7"/><line x1="9" y1="9" x2="12" y2="9"/><line x1="10.5" y1="7.5" x2="10.5" y2="10.5"/><line x1="15" y1="9" x2="18" y2="9"/><line x1="20" y1="9" x2="25" y2="9"/>`),
   isource: svgWrap(`<line x1="1" y1="9" x2="6" y2="9"/><circle cx="13" cy="9" r="7"/><line x1="17" y1="9" x2="9" y2="9"/><path d="M12 6.3 L8.6 9 L12 11.7 Z" fill="currentColor" stroke="none"/><line x1="20" y1="9" x2="25" y2="9"/>`),
   resistor: svgWrap(`<line x1="1" y1="9" x2="5" y2="9"/><path d="M5 9 L7 4 L10 14 L13 4 L16 14 L19 4 L21 9"/><line x1="21" y1="9" x2="25" y2="9"/>`),
+  diode: svgWrap(`<line x1="1" y1="9" x2="9" y2="9"/><path d="M9 4 L17 9 L9 14 Z" fill="currentColor"/><line x1="17" y1="4" x2="17" y2="14"/><line x1="17" y1="9" x2="25" y2="9"/>`),
+  zener: svgWrap(`<line x1="1" y1="9" x2="9" y2="9"/><path d="M9 4 L17 9 L9 14 Z" fill="currentColor"/><path d="M15 3 L17 4 L17 14 L19 15"/><line x1="17" y1="9" x2="25" y2="9"/>`),
+  schottky: svgWrap(`<line x1="1" y1="9" x2="9" y2="9"/><path d="M9 4 L17 9 L9 14 Z" fill="currentColor"/><path d="M19 6 L19 4 L17 4 L17 14 L15 14 L15 12"/><line x1="17" y1="9" x2="25" y2="9"/>`),
   led: svgWrap(`<path d="M9 7a4 4 0 1 1 8 0c0 2-1.4 2.8-2 4.2c-.4.9-.4 1.8-.4 1.8h-3.2s0-.9-.4-1.8C10.4 9.8 9 9 9 7Z"/><line x1="10.5" y1="15" x2="15.5" y2="15" stroke-width="1"/><line x1="11" y1="16.5" x2="15" y2="16.5" stroke-width="1"/><path d="M11.5 5 L12.5 7 L11.5 7 L13.5 9.5" stroke-width="1"/>`),
   capacitor: svgWrap(`<line x1="1" y1="9" x2="11" y2="9"/><line x1="11" y1="2" x2="11" y2="16" stroke-width="2.2"/><line x1="15" y1="2" x2="15" y2="16" stroke-width="2.2"/><line x1="15" y1="9" x2="25" y2="9"/>`),
   inductor: svgWrap(`<line x1="1" y1="9" x2="4" y2="9"/><path d="M4 9a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0"/><line x1="24" y1="9" x2="25" y2="9"/>`),
@@ -1363,7 +1396,7 @@ document.getElementById('btnZoomReset').onclick = ()=>{ view.scale=1; view.offX=
 document.getElementById('btnClear').onclick = ()=>{ if(confirm('Clear the entire circuit?')){ pushHistory(); components=[]; wires=[]; selected=null; simTime=0; scopeBuffers.clear(); running=false; const rb=document.getElementById('btnRun'); rb.textContent='▶ Run'; rb.classList.remove('active'); refreshRightPanel(); refreshReadouts(); drawScope(); } };
 document.getElementById('btnReset').onclick = ()=>{ resetSim(); };
 document.getElementById('btnStep').onclick = ()=>{ if(!running) simSubstep(); };
-document.getElementById('btnRun').onclick = ()=>{ running=!running; document.getElementById('btnRun').textContent = running? '⏸ Pause':'▶ Run'; document.getElementById('btnRun').classList.toggle('active',running); };
+document.getElementById('btnRun').onclick = ()=>{ running=!running; document.getElementById('btnRun').textContent = running? '⏸ Pause':'▶ Run'; document.getElementById('btnRun').classList.toggle('active',running); drawScope(); };
 document.getElementById('speed').oninput = e=>{ simSpeed = +e.target.value; };
 document.getElementById('btnFreqMode').onclick = ()=>{
   freqModeOn = !freqModeOn;
@@ -1576,8 +1609,9 @@ function solveLinear(A, b){
 
 /* ============================== MNA STAMPING & TRANSIENT STEP ============================== */
 // persistent per-component analog state across steps (for capacitor/inductor companions, diode state, gate outputs)
+const DIODE_RON = 0.5; // ohms, on-resistance of the piecewise-linear diode models
 function ensureAnalogState(c){
-  if(!c._an) c._an = { vC:0, iL:0, diodeOn:false, gateHi:false, gateOut7:{} };
+  if(!c._an) c._an = { vC:0, iL:0, diodeOn:false, dState:0, gateHi:false, gateOut7:{} };
   return c._an;
 }
 function resetSim(){
@@ -1644,6 +1678,13 @@ function simSubstep(){
         case 'inductor': {
           const Lh = c.props.inductance*1e-3; const G = DT/Math.max(1e-9,Lh);
           stampG(nodes[0],nodes[1], G); stampI(nodes[0],nodes[1], -an.iL); break; }
+        case 'diode': case 'zener': case 'schottky': {
+          // piecewise-linear diode: forward = Vf in series with RON, off = leakage, zener reverse = Vz in series with RON
+          const G = 1/DIODE_RON;
+          if(an.dState===1){ stampG(nodes[0],nodes[1],G); stampI(nodes[0],nodes[1], G*c.props.vf); }
+          else if(an.dState===-1){ stampG(nodes[0],nodes[1],G); stampI(nodes[1],nodes[0], G*c.props.vz); }
+          else stampG(nodes[0],nodes[1], Goff);
+          break; }
         case 'led': {
           const Vf = {red:1.8,green:2.1,blue:3.0,yellow:2.0,white:3.1}[c.props.color]||1.8;
           const Ron=15;
@@ -1679,12 +1720,25 @@ function simSubstep(){
     // check/update diode states (nonlinear iteration)
     let changed = false;
     components.forEach(c=>{
+      if(c.type==='diode'||c.type==='zener'||c.type==='schottky'){
+        const nodes = net.compNodes.get(c.id); const an = ensureAnalogState(c);
+        const Vd = V(nodes[0])-V(nodes[1]), vf = c.props.vf;
+        const vz = c.type==='zener' ? Math.max(0.1, c.props.vz) : Infinity;
+        const iMin = 1e-6, vOn = 1e-4;   // a conducting state is kept only while its own current flows the right way
+        let st = an.dState;
+        if(st===1)       { if((Vd-vf)/DIODE_RON < -iMin) st = (Vd <= -vz) ? -1 : 0; }
+        else if(st===-1) { if((-Vd-vz)/DIODE_RON < -iMin) st = (Vd >= vf) ? 1 : 0; }
+        else             { if(Vd > vf+vOn) st = 1; else if(Vd < -vz-vOn) st = -1; }
+        if(st!==an.dState){ an.dState = st; changed=true; }
+      }
       if(c.type==='led'){
         const nodes = net.compNodes.get(c.id); const an = ensureAnalogState(c);
         const Vd = V(nodes[0])-V(nodes[1]);
         const Vf = {red:1.8,green:2.1,blue:3.0,yellow:2.0,white:3.1}[c.props.color]||1.8;
         const wasOn = an.diodeOn;
-        const nowOn = an.diodeOn ? (Vd > Vf-0.4) : (Vd > Vf);
+        // stay on only while forward current flows: (Vd−Vf)/Ron ≥ 0 — the old 0.4 V hysteresis let an 'on' LED carry
+        // up to −26 mA of REVERSE current, which made AC readings wrong
+        const nowOn = an.diodeOn ? ((Vd-Vf)/15 >= -1e-6) : (Vd > Vf+1e-4);
         if(nowOn!==wasOn){ an.diodeOn = nowOn; changed=true; }
       }
     });
@@ -1712,6 +1766,9 @@ function simSubstep(){
       case 'inductor': { const vNow=V(nodes[0])-V(nodes[1]); const G=DT/Math.max(1e-9,c.props.inductance*1e-3);
         an.iL = an.iL + G*vNow; c.lastSim={value:an.iL}; break; }
       case 'resistor': { const v=V(nodes[0])-V(nodes[1]); c.lastSim={value:v, current:v/Math.max(1e-6,c.props.resistance)}; break; }
+      case 'diode': case 'zener': case 'schottky': { const v=V(nodes[0])-V(nodes[1]);
+        const i = an.dState===1 ? Math.max(0,(v-c.props.vf)/DIODE_RON) : an.dState===-1 ? Math.min(0,(v+c.props.vz)/DIODE_RON) : 0;
+        c.lastSim={current:i, value:v, state:an.dState}; break; }
       case 'led': { const v=V(nodes[0])-V(nodes[1]); const Ron=15; const Vf={red:1.8,green:2.1,blue:3.0,yellow:2.0,white:3.1}[c.props.color]||1.8;
         const i = an.diodeOn ? Math.max(0,(v-Vf)/Ron) : 0; c.lastSim={current:i, on:an.diodeOn}; break; }
       case 'voltmeter': { const v=V(nodes[0])-V(nodes[1]); c.lastSim={value:v}; pushScope('V:'+c.id, v, 'V '+c.id, '#4da3ff'); break; }
@@ -1767,59 +1824,121 @@ function tick(){
 /* ============================== SCOPE ============================== */
 const scopeCanvas = document.getElementById('scope');
 const sctx = scopeCanvas.getContext('2d');
+// ---- oscilloscope: 10×8 div graticule, DC-coupled channels with auto 1-2-5 V/div, rising-edge trigger on CH1
+const SCOPE_CH_COLORS = ['#f5e663','#4fd6ff','#ff6ad5','#5dff8f'];   // CH1 yellow, CH2 cyan, CH3 magenta, CH4 green
+function niceCeil(x){ const e=Math.pow(10,Math.floor(Math.log10(x))); for(const m of [1,2,5,10]) if(m*e>=x*0.999) return m*e; return 10*e; }
+function siFmt(v, unit){
+  const a=Math.abs(v); if(a===0) return '0 '+unit;
+  const P=[[1e-9,'n'],[1e-6,'µ'],[1e-3,'m'],[1,''],[1e3,'k']];
+  let p=P[0]; for(const q of P) if(a>=q[0]*0.9995) p=q;
+  return nf(v/p[0], a/p[0]>=100?0:a/p[0]>=10?1:2)+' '+p[1]+unit;
+}
 function drawScope(){
   pruneScopeBuffers(); // safety net: drop traces for any voltmeter/ammeter that no longer exists
-  const w=scopeCanvas.width, h=scopeCanvas.height;
-  sctx.clearRect(0,0,w,h);
-  document.getElementById('scopeLegend').innerHTML='';
-  if(!freqModeOn){
-    sctx.fillStyle='#4a557a'; sctx.font='12px sans-serif'; sctx.textAlign='center';
-    sctx.fillText('Oscilloscope disabled — AC Frequency is OFF (static phasor mode)', w/2, h/2-4);
-    sctx.textAlign='left';
-    return;
-  }
-  sctx.strokeStyle='#1c2440'; sctx.lineWidth=1;
-  sctx.beginPath();
-  for(let gx=0; gx<=w; gx+=w/10){ sctx.moveTo(gx,0); sctx.lineTo(gx,h); }
-  sctx.stroke();
+  const dpr = window.devicePixelRatio||1, cw = scopeCanvas.clientWidth||280, ch = scopeCanvas.clientHeight||210;
+  if(scopeCanvas.width!==Math.round(cw*dpr) || scopeCanvas.height!==Math.round(ch*dpr)){ scopeCanvas.width=Math.round(cw*dpr); scopeCanvas.height=Math.round(ch*dpr); }
+  const g = sctx; g.setTransform(dpr,0,0,dpr,0,0);
+  const W=cw, H=ch, top=14, bot=H-14, left=2, right=W-2, sw=right-left, sh=bot-top, dx=sw/10, dy=sh/8;
+  // screen + phosphor vignette
+  g.clearRect(0,0,W,H);
+  const bg=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.75); bg.addColorStop(0,'#08130f'); bg.addColorStop(1,'#020504');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  // graticule: dotted division lines, solid centre cross with minor ticks
+  g.lineWidth=1; g.strokeStyle='rgba(120,160,150,0.22)'; g.setLineDash([1,3]); g.beginPath();
+  for(let i=1;i<10;i++){ if(i===5) continue; const x=Math.round(left+i*dx)+0.5; g.moveTo(x,top); g.lineTo(x,bot); }
+  for(let j=1;j<8;j++){ if(j===4) continue; const y=Math.round(top+j*dy)+0.5; g.moveTo(left,y); g.lineTo(right,y); }
+  g.stroke(); g.setLineDash([]);
+  g.strokeStyle='rgba(140,180,170,0.38)'; g.beginPath();
+  const cx=Math.round(left+5*dx)+0.5, cy=Math.round(top+4*dy)+0.5;
+  g.moveTo(cx,top); g.lineTo(cx,bot); g.moveTo(left,cy); g.lineTo(right,cy);
+  for(let i=0;i<=50;i++){ const x=Math.round(left+i*dx/5)+0.5, t=i%5?2:4; g.moveTo(x,cy-t); g.lineTo(x,cy+t); }
+  for(let j=0;j<=40;j++){ const y=Math.round(top+j*dy/5)+0.5, t=j%5?2:4; g.moveTo(cx-t,y); g.lineTo(cx+t,y); }
+  g.stroke();
+  g.strokeStyle='rgba(140,180,170,0.45)'; g.strokeRect(left+0.5,top+0.5,sw-1,sh-1);
   const legend = document.getElementById('scopeLegend'); legend.innerHTML='';
-  // Each trace gets its own horizontal lane (like separate scope channels) instead of sharing one
-  // baseline — two proportional signals (e.g. V and I in the same resistor) would otherwise trace
-  // the exact same normalized shape and the later one would completely hide the earlier one.
-  const active = [...scopeBuffers.entries()].filter(([id,buf])=>buf.data.length>=2);
-  if(!active.length){ sctx.fillStyle='#4a557a'; sctx.font='12px sans-serif'; sctx.fillText('Add a voltmeter or ammeter and press Run to see waveforms', 14, h/2-4); return; }
-  const laneH = h/active.length;
-  active.forEach(([id,buf], i)=>{
-    const baseY = laneH*i + laneH/2;
-    sctx.strokeStyle='#3a4568'; sctx.lineWidth=1; sctx.beginPath(); sctx.moveTo(0,baseY); sctx.lineTo(w,baseY); sctx.stroke();
-    if(i>0){ sctx.strokeStyle='#1c2440'; sctx.beginPath(); sctx.moveTo(0,laneH*i); sctx.lineTo(w,laneH*i); sctx.stroke(); }
-    let maxV = 0.01; buf.data.forEach(p=>{ maxV=Math.max(maxV, Math.abs(p.v)); });
-    maxV *= 1.2;
-    const amp = Math.min(laneH/2-8, laneH/2-2);
-    sctx.strokeStyle = buf.color; sctx.lineWidth=1.6; sctx.beginPath();
-    buf.data.forEach((p,k)=>{
-      const x = w * (1 - (simTime-p.t)/SCOPE_WINDOW);
-      const y = baseY - (p.v/maxV) * amp;
-      if(k===0) sctx.moveTo(x,y); else sctx.lineTo(x,y);
+  const font = '10px ui-monospace,Menlo,Consolas,monospace';
+  const status = (txt,col,x,align)=>{ g.font=font; g.textAlign=align||'left'; g.textBaseline='middle'; g.fillStyle=col; g.fillText(txt,x,7); };
+  const centreMsg = (txt)=>{ g.font='11px system-ui,sans-serif'; g.fillStyle='rgba(150,190,180,0.55)'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt, W/2, cy-12); };
+  if(!freqModeOn){
+    status('STOP','#ff5d6c',4); centreMsg('Disabled — AC Freq is OFF (static phasors)'); return;
+  }
+  const active = [...scopeBuffers.entries()].filter(([id,buf])=>buf.data.length>=2).slice(0,4);
+  const WIN = SCOPE_WINDOW/2;                         // visible span: 10 div
+  status(running?'RUN':'STOP', running?'#3ddc97':'#ff5d6c', 4);
+  status('H '+siFmt(WIN/10,'s'), '#e7ecf7', W-4, 'right');
+  if(!active.length){ status('Auto','#8b97b8', 34); centreMsg('Add a voltmeter or ammeter, then Run'); return; }
+  // trigger: latest rising crossing of CH1's mid level that leaves half a screen of data after it
+  const d1 = active[0][1].data;
+  let mn=Infinity, mx=-Infinity; d1.forEach(p=>{ if(p.v<mn) mn=p.v; if(p.v>mx) mx=p.v; });
+  const level=(mn+mx)/2; let trigT=null;
+  if(mx-mn > 1e-9){
+    for(let k=d1.length-1;k>0;k--){
+      if(d1[k].t > simTime-WIN/2) continue;
+      if(d1[k].t - WIN/2 < d1[0].t) break;
+      if(d1[k-1].v < level && d1[k].v >= level){ trigT=d1[k].t; break; }
+    }
+  }
+  const t0 = trigT!=null ? trigT-WIN/2 : simTime-WIN;
+  status(trigT!=null?"Trig'd":'Auto', trigT!=null?'#3ddc97':'#ffb74d', 34);
+  // trigger position marker at top centre
+  g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(cx-4,top); g.lineTo(cx+4,top); g.lineTo(cx,top+5); g.closePath(); g.fill();
+  const n = active.length, divsPer = 4/n;           // each channel gets its own vertical position, like a real scope's offset knob
+  active.forEach(([key,buf], i)=>{
+    const col = SCOPE_CH_COLORS[i];
+    const unit = key[0]==='A' ? 'A' : 'V';
+    const comp = components.find(c=>c.id===parseInt(key.slice(2),10));
+    const nm = (comp && nameOf(comp)) || buf.label;
+    const groundY = top + sh*(i+0.5)/n;
+    let peak=0, vmn=Infinity, vmx=-Infinity; buf.data.forEach(p=>{ peak=Math.max(peak,Math.abs(p.v)); if(p.v<vmn) vmn=p.v; if(p.v>vmx) vmx=p.v; });
+    const vdiv = niceCeil(Math.max(peak, unit==='A'?1e-6:1e-3)/(divsPer*0.9));
+    // ground marker on the left edge
+    g.fillStyle=col; g.beginPath(); g.moveTo(left,groundY-5); g.lineTo(left+8,groundY); g.lineTo(left,groundY+5); g.closePath(); g.fill();
+    g.fillStyle='#000'; g.font='bold 8px sans-serif'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(String(i+1), left+1, groundY+0.5);
+    // trace with phosphor glow
+    g.save(); g.beginPath(); g.rect(left,top,sw,sh); g.clip();
+    const path = new Path2D(); let started=false;
+    buf.data.forEach(p=>{
+      if(p.t < t0-WIN*0.02 || p.t > t0+WIN*1.02) return;
+      const x = left + (p.t-t0)/WIN*sw, y = groundY - (p.v/vdiv)*dy;
+      if(!started){ path.moveTo(x,y); started=true; } else path.lineTo(x,y);
     });
-    sctx.stroke();
-    sctx.fillStyle = buf.color; sctx.font='10px monospace'; sctx.textAlign='left';
-    sctx.fillText(buf.label+' (±'+nf(maxV,2)+')', 4, laneH*i + 11);
-    const li=document.createElement('span'); li.innerHTML=`<i style="background:${buf.color}"></i>${buf.label} (±${nf(maxV,2)})`;
-    legend.appendChild(li);
+    g.lineJoin='round'; g.lineCap='round';
+    g.strokeStyle=col; g.globalAlpha=0.25; g.lineWidth=4; g.shadowColor=col; g.shadowBlur=8; g.stroke(path);
+    g.globalAlpha=1; g.shadowBlur=3; g.lineWidth=1.4; g.stroke(path);
+    g.restore();
+    if(i===0 && trigT!=null){ // trigger level marker on the right edge
+      const ty = groundY - (level/vdiv)*dy;
+      g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(right,ty-4); g.lineTo(right-7,ty); g.lineTo(right,ty+4); g.closePath(); g.fill();
+    }
+    // bottom status bar: channel scale
+    g.font=font; g.textBaseline='middle'; g.textAlign='left';
+    const lx = 4 + i*(W-8)/Math.max(n,2);
+    g.fillStyle=col; g.fillRect(lx, H-12, 11, 10); g.fillStyle='#000'; g.font='bold 9px sans-serif'; g.textAlign='center'; g.fillText(String(i+1), lx+5.5, H-6.5);
+    g.font=font; g.textAlign='left'; g.fillStyle=col; g.fillText(siFmt(vdiv,unit), lx+14, H-7);
+    // measurements: Vpp, mean, frequency from rising crossings
+    let crossings=[]; const lvl=(vmn+vmx)/2;
+    if(vmx-vmn>1e-9) for(let k=1;k<buf.data.length;k++) if(buf.data[k-1].v<lvl && buf.data[k].v>=lvl) crossings.push(buf.data[k].t);
+    const freq = crossings.length>=2 ? (crossings.length-1)/(crossings[crossings.length-1]-crossings[0]) : null;
+    const mean = buf.data.reduce((a,p)=>a+p.v,0)/buf.data.length;
+    const row=document.createElement('div'); row.className='ch';
+    row.innerHTML = `<span class="badge" style="background:${col}">CH${i+1}</span><span style="color:${col}">${nm}</span>`
+      + `<span>${siFmt(vdiv,unit)}/div</span><span>pp ${siFmt(vmx-vmn,unit)}</span>`
+      + (freq? `<span>f ${nf(freq,2)} Hz</span>` : `<span>avg ${siFmt(mean,unit)}</span>`);
+    legend.appendChild(row);
   });
 }
 
 /* ============================== READOUTS ============================== */
 function refreshReadouts(){
   const box = document.getElementById('readouts');
-  const items = components.filter(c=>['voltmeter','ammeter','led','switch','pushbutton','fuse','isource'].includes(c.type));
+  const items = components.filter(c=>['voltmeter','ammeter','led','diode','zener','schottky','switch','pushbutton','fuse','isource'].includes(c.type));
   if(!items.length){ box.innerHTML='<div class="empty-hint">Add a voltmeter, ammeter, LED, switch or fuse to see live readings here.</div>'; return; }
   box.innerHTML = items.map(c=>{
     let name=DEFS[c.type].label+' #'+c.id, val='—';
     if(c.type==='voltmeter') val = c.lastSim? nf(c.lastSim.value,3)+' V' : '—';
     if(c.type==='ammeter') val = c.lastSim? fmtI(c.lastSim.value) : '—';
     if(c.type==='led') val = c.lastSim? (c.lastSim.on? 'ON · '+fmtI(c.lastSim.current) : 'OFF') : '—';
+    if(c.type==='diode'||c.type==='zener'||c.type==='schottky') val = c.lastSim? (c.lastSim.state===1? 'ON · '+fmtI(c.lastSim.current) : c.lastSim.state===-1? 'BREAKDOWN · '+fmtI(-c.lastSim.current) : 'OFF')+' · '+nf(c.lastSim.value,3)+'V' : '—';
     if(c.type==='switch') val = c.state.closed? 'CLOSED':'OPEN';
     if(c.type==='pushbutton') val = c.state.pressed? 'PRESSED':'RELEASED';
     if(c.type==='fuse') val = c.state.blown? 'BLOWN ⚠':'OK';
@@ -1851,7 +1970,7 @@ function refreshRightPanel(){
   }
   const fieldDefs = {
     resistance:['Resistance (Ω)','number'], capacitance:['Capacitance (µF)','number'], inductance:['Inductance (mH)','number'],
-    rated:['Rated current (A)','number'], color:['Color','select-color'], wiper:['Wiper','range'], text:['Label text','text']
+    rated:['Rated current (A)','number'], color:['Color','select-color'], wiper:['Wiper','range'], text:['Label text','text'], vf:['Forward voltage (V)','number'], vz:['Zener voltage (V)','number']
   };
   const isSourceType = (c.type==='vsource' || c.type==='isource');
   if(isSourceType){
@@ -1943,14 +2062,14 @@ function resizeCanvasToWrap(){
   const src = addComponent('vsource', 2, 5); src.props.mode='AC'; src.props.amplitude=10; src.props.freq=2; src.props.phaseDeg=0; // + (2,5), − (4,5)
   const res = addComponent('resistor', 5, 5); res.props.resistance=330;     // a (5,5), b (7,5)
   const bulb = addComponent('led', 10, 5); bulb.rot = 2;                      // anode (10,5), cathode (8,5) — forward-biased
-  const amm = addComponent('ammeter', 11, 5);                                 // + (11,5), − (13,5), in series after the bulb
+  const amm = addComponent('ammeter', 13, 5); amm.rot = 2;                    // + (13,5), − (11,5): conventional current enters + so it reads positive
   const gnd = addComponent('ground', 2, 7);
   const vm = addComponent('voltmeter', 7, 2); vm.rot = 1;                     // + (7,2), − (5,2): spans the resistor
 
   wires.push({id:nextId++, pts:manhattan({x:4,y:5},{x:5,y:5})});     // source(−) -> resistor(a)
   wires.push({id:nextId++, pts:manhattan({x:7,y:5},{x:8,y:5})});     // resistor(b) -> bulb cathode
-  wires.push({id:nextId++, pts:manhattan({x:10,y:5},{x:11,y:5})});   // bulb anode -> ammeter(+)
-  wires.push({id:nextId++, pts:manhattan({x:13,y:5},{x:13,y:7})});   // ammeter(−) -> down
+  wires.push({id:nextId++, pts:manhattan({x:10,y:5},{x:11,y:5})});   // bulb anode -> ammeter(−)
+  wires.push({id:nextId++, pts:manhattan({x:13,y:5},{x:13,y:7})});   // ammeter(+) -> down
   wires.push({id:nextId++, pts:manhattan({x:13,y:7},{x:2,y:7})});    // ground rail (includes ground pin)
   wires.push({id:nextId++, pts:manhattan({x:2,y:7},{x:2,y:5})});     // rail -> source(+)
   wires.push({id:nextId++, pts:manhattan({x:5,y:2},{x:5,y:5})});     // voltmeter(−) -> resistor(a) node
@@ -1960,6 +2079,8 @@ function resizeCanvasToWrap(){
   historyStack = []; redoStack = []; updateUndoRedoButtons();
 })();
 render();
+drawScope();
+window.addEventListener('resize', drawScope);
 tick();
 </script>
 </body>
