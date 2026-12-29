@@ -47,8 +47,22 @@
   /* bench-scope look: dark bezel around a recessed screen, channel readouts underneath */
   #scopeBezel{background:linear-gradient(#262c38,#161a22);border:1px solid #2e3544;border-radius:10px;padding:7px;box-shadow:0 2px 8px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);}
   #scope{display:block;width:100%;aspect-ratio:4/3;height:auto;background:#030807;border-radius:4px;box-shadow:inset 0 0 18px rgba(0,0,0,.9);border:1px solid #000;}
+  #scopeKeys{display:flex;flex-direction:column;gap:5px;padding-top:8px;}
+  .sk-row{display:flex;align-items:center;gap:5px;}
+  .sk-row>i{font-style:normal;font-size:10px;color:#9aa6c4;min-width:52px;}
+  #scopeKeys button{flex:1 1 auto;min-height:26px;padding:3px 6px;border:1px solid #434c60;border-radius:5px;background:linear-gradient(#3b4356,#2a3040);color:#e7ecf7;font:600 10.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap;}
+  #scopeKeys button:hover{border-color:#7f8cab;}
+  #scopeKeys button:active{background:#232836;}
+  #scopeKeys button:focus-visible{outline:2px solid #4da3ff;outline-offset:1px;}
+  #scopeKeys button.on{background:#1f9d62;border-color:#3ddc97;color:#fff;}
+  #scopeKeys button.stop{background:#b3323f;border-color:#ff5d6c;color:#fff;}
+  #scopeKeys button.arm{background:#b36b12;border-color:#ff9f43;color:#fff;}
+  #scopeKeys [data-ch="1"] .sk-ch.on{background:#f5e663;border-color:#f5e663;color:#111;}
+  #scopeKeys [data-ch="2"] .sk-ch.on{background:#4fd6ff;border-color:#4fd6ff;color:#111;}
+  .sk-knob{display:flex;align-items:center;flex:1 1 auto;gap:2px;}
+  .sk-knob b{flex:1 0 50px;text-align:center;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#e7ecf7;white-space:nowrap;}
   #scopeLegend{display:flex;flex-direction:column;gap:3px;padding:6px 1px 2px;font:11px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);}
-  #scopeLegend .ch{display:flex;align-items:center;gap:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #scopeLegend .ch{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;white-space:nowrap;}
   #scopeLegend .badge{color:#000;font-weight:700;border-radius:3px;padding:0 4px;}
   #readouts{padding:0 12px 8px;display:flex;flex-direction:column;gap:6px;}
   .ro-card{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-size:12px;}
@@ -149,10 +163,44 @@
   </div>
 
   <aside id="right">
-    <h2>Oscilloscope</h2>
-    <div id="scopeBox">
-      <div id="scopeBezel"><canvas id="scope" width="560" height="420"></canvas></div>
-      <div id="scopeLegend"></div>
+    <div id="scopePanel" hidden>
+      <h2 id="scopeTitle">Oscilloscope</h2>
+      <div id="scopeBox">
+        <div id="scopeBezel">
+          <canvas id="scope" width="560" height="420"></canvas>
+          <div id="scopeKeys">
+            <div class="sk-row">
+              <button data-sk="run" title="Freeze or resume the scope (the circuit keeps running)">RUN/STOP</button>
+              <button data-sk="single" title="Capture one triggered screen, then stop">SINGLE</button>
+              <button data-sk="auto" title="Pick scale, position, time base and trigger automatically">AUTOSET</button>
+            </div>
+            <div class="sk-row" data-ch="1">
+              <button class="sk-ch" data-sk="ch1" title="Channel 1 on/off">CH1</button>
+              <span class="sk-knob" title="Volts per division"><button data-sk="v1-" aria-label="CH1 fewer volts per division">−</button><b id="skV1"></b><button data-sk="v1+" aria-label="CH1 more volts per division">+</button></span>
+              <span class="sk-knob" title="Vertical position"><button data-sk="p1-" aria-label="CH1 move down">▼</button><button data-sk="p1+" aria-label="CH1 move up">▲</button></span>
+              <button data-sk="c1" title="Coupling: DC shows everything, AC removes the average"></button>
+            </div>
+            <div class="sk-row" data-ch="2">
+              <button class="sk-ch" data-sk="ch2" title="Channel 2 on/off">CH2</button>
+              <span class="sk-knob" title="Volts per division"><button data-sk="v2-" aria-label="CH2 fewer volts per division">−</button><b id="skV2"></b><button data-sk="v2+" aria-label="CH2 more volts per division">+</button></span>
+              <span class="sk-knob" title="Vertical position"><button data-sk="p2-" aria-label="CH2 move down">▼</button><button data-sk="p2+" aria-label="CH2 move up">▲</button></span>
+              <button data-sk="c2" title="Coupling: DC shows everything, AC removes the average"></button>
+            </div>
+            <div class="sk-row">
+              <i>TIME/DIV</i>
+              <span class="sk-knob"><button data-sk="t-" aria-label="Less time per division">−</button><b id="skT"></b><button data-sk="t+" aria-label="More time per division">+</button></span>
+            </div>
+            <div class="sk-row">
+              <i>TRIG</i>
+              <button data-sk="src" title="Trigger source"></button>
+              <button data-sk="slope" title="Trigger on the rising or falling edge"></button>
+              <span class="sk-knob" title="Trigger level"><button data-sk="l-" aria-label="Lower trigger level">▼</button><button data-sk="l+" aria-label="Raise trigger level">▲</button></span>
+              <button data-sk="l50" title="Set trigger level to the middle of the signal">50%</button>
+            </div>
+          </div>
+        </div>
+        <div id="scopeLegend"></div>
+      </div>
     </div>
     <h2>Readouts</h2>
     <div id="readouts"><div class="empty-hint">Add a voltmeter, ammeter, LED, switch or fuse to see live readings here.</div></div>
@@ -185,7 +233,10 @@ function gateLogic(type, a, b){
   }
 }
 const Goff = 1e-9, Gwire = 1e6;  // off / closed-switch-ish conductances
-let DT = 0.0002;                 // seconds per simulation substep
+const DT_MAX = 0.0002;
+let DT = DT_MAX;                 // seconds per simulation substep; shrinks for fast AC sources, see updateTimeStep()
+let theta = 1, settleSteps = 2;  // integration rule for C and L: 0.55 = near-trapezoidal, 1 = backward Euler (used right after any switching)
+let switchSig = '', acSig = '';
 
 /* ============================== STATE ============================== */
 let components = [];   // {id,type,gx,gy,rot,props,state}
@@ -206,8 +257,9 @@ let running = false;
 let simTime = 0;
 let simSpeed = 8; // substeps per animation frame
 let freqModeOn = true; // ON: AC sources vary with time at their own Hz, oscilloscope active. OFF: AC sources are frozen static phasors, no Hz, oscilloscope disabled.
-let scopeBuffers = new Map(); // probeId -> array of {t,v}
-const SCOPE_WINDOW = 2.0; // seconds visible
+let scopeBuffers = new Map(); // oscilloscope component id -> {n:[ch1 samples, ch2 samples]}, one sample per DT
+const SCOPE_MAX = 80000;       // samples kept per channel (16 s at the longest step)
+const SCOPE_CH_COLORS = ['#f5e663','#4fd6ff'];   // CH1 yellow, CH2 cyan
 
 /* ============================== UNDO / REDO ============================== */
 let historyStack = []; // past snapshots (JSON strings), most recent last
@@ -446,6 +498,13 @@ const DEFS = {
       dot(ctx,0,0); dot(ctx,0,2);
     }
   },
+  oscilloscope: {
+    label:'Oscilloscope', cat:'Meters', pins:[{name:'CH1',x:0,y:0},{name:'CH2',x:1,y:0},{name:'GND',x:2,y:0}],
+    bbox:{x0:-0.6,y0:-2.75,x1:2.6,y1:0.2},
+    // v = volts/div, p = position (div), c = coupling, level null = automatic 50 %; auto = scales follow the signal
+    defaults:{run:true, single:false, ch1:true, ch2:true, v1:2, v2:2, p1:0, p2:0, c1:'DC', c2:'DC', tdiv:0.1, src:1, slope:1, level:null, auto:true, autoT:true},
+    draw(ctx,c){ scopeBody(ctx,c); dot(ctx,0,0); dot(ctx,1,0); dot(ctx,2,0); }
+  },
   ammeter: {
     label:'Ammeter', cat:'Meters', pins:[{name:'+',x:0,y:0},{name:'-',x:2,y:0}],
     bbox:{x0:-0.3,y0:-0.6,x1:2.3,y1:0.6}, defaults:{}, isMeter:'A',
@@ -682,12 +741,12 @@ function labelText(ctx,txt,x,y,col,align){
    viewSettings: showNames / naming ('auto' | 'manual') / numberSingles / showValues — kept in this browser.
    Auto: names are derived on the fly from creation order per prefix, so deleting R1 renumbers R2 -> R1.
    Manual: each element stores its own c.name (editable in Properties); new parts get the next free number. */
-const NAME_PREFIX = { vsource:'E', isource:'I', resistor:'R', capacitor:'C', inductor:'L', potentiometer:'RV', led:'D', diode:'D', zener:'D', schottky:'D',
+const NAME_PREFIX = { vsource:'E', isource:'I', resistor:'R', capacitor:'C', inductor:'L', potentiometer:'RV', led:'D', diode:'D', zener:'D', schottky:'D', oscilloscope:'OSC',
   switch:'S', pushbutton:'PB', fuse:'F', voltmeter:'VM', ammeter:'AM', and:'U', or:'U', not:'U', nand:'U', nor:'U', xor:'U', xnor:'U' };
 // where each element's name sits (local units) — the side opposite its value label
 const NAME_POS = { vsource:[1,1.05], isource:[1,1.05], resistor:[1,0.62], capacitor:[1,0.95], inductor:[1,0.6],
   potentiometer:[1,1.35], led:[1,0.6], diode:[1,0.62], zener:[1,0.62], schottky:[1,0.62], switch:[1,0.55], pushbutton:[1,0.85], fuse:[1,0.6],
-  voltmeter:[-0.7,1,'right'], ammeter:[1,-0.95],
+  voltmeter:[-0.7,1,'right'], ammeter:[1,-0.95], oscilloscope:[1,-3.0],
   and:[1.3,-0.9], or:[1.4,-0.9], nand:[1.3,-0.9], nor:[1.4,-0.9], xor:[1.4,-0.9], xnor:[1.4,-0.9], not:[1.5,-0.6] };
 let viewSettings = { showNames:true, naming:'auto', numberSingles:true, showValues:true };
 try{ const v = JSON.parse(localStorage.getItem('voltlogicView')||'null'); if(v) viewSettings = Object.assign(viewSettings, v); }catch(e){}
@@ -726,6 +785,31 @@ function diodeBody(ctx, kind, sim){
   if(kind==='zener'){ mv(ctx,1.3,-0.32); lt(ctx,1.18,-0.42); mv(ctx,1.3,0.32); lt(ctx,1.42,0.42); }
   if(kind==='schottky'){ mv(ctx,1.3,-0.32); lt(ctx,1.42,-0.32); lt(ctx,1.42,-0.2); mv(ctx,1.3,0.32); lt(ctx,1.18,0.32); lt(ctx,1.18,0.2); }
   ctx.stroke();
+}
+// bench-scope symbol: case, screen with a miniature live trace, two knobs, three input jacks (CH1 / CH2 / GND)
+function scopeBody(ctx,c){
+  const col = ctx.strokeStyle;
+  line(ctx,0,-0.55,0,0); line(ctx,1,-0.55,1,0); line(ctx,2,-0.55,2,0);
+  ctx.beginPath(); ctx.roundRect(-0.5*GRID,-2.65*GRID,3*GRID,2.1*GRID,5);
+  if(!exportInk){ ctx.fillStyle='#1b2130'; ctx.fill(); } ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-0.35*GRID,-2.5*GRID,2.05*GRID,1.4*GRID,3);
+  if(!exportInk){ ctx.fillStyle='#04100c'; ctx.fill(); } ctx.stroke();
+  const lw = ctx.lineWidth; ctx.lineWidth = lw*0.8;
+  [-2.2,-1.45].forEach(y=>{ ctx.beginPath(); ar(ctx,2.1,y,0.2,0,Math.PI*2); ctx.stroke(); });
+  const v = scopeView(c), x0=-0.3, w=1.95, yc=-1.8;
+  if(v && v.traces.length && (!exportInk || v.N>v.W*0.1)) v.traces.forEach(tr=>{
+    ctx.strokeStyle = ink(SCOPE_CH_COLORS[tr.ch-1]); ctx.beginPath();
+    for(let i=0;i<=48;i++){
+      const k = v.i0 + Math.round(i/48*v.W); if(k<0 || k>=tr.data.length) continue;
+      const y = yc - Math.max(-4,Math.min(4,(tr.data[k]-tr.off)/tr.vdiv + tr.pos))*0.16;
+      if(i===0) mv(ctx,x0,y); else lt(ctx,x0+w*i/48,y);
+    }
+    ctx.stroke();
+  });
+  else { ctx.strokeStyle = ink('#3ddc97'); ctx.beginPath(); for(let i=0;i<=32;i++){ const x=x0+w*i/32, y=yc-0.4*Math.sin(i/32*Math.PI*4); if(i) lt(ctx,x,y); else mv(ctx,x,y); } ctx.stroke(); }
+  ctx.lineWidth = lw; ctx.strokeStyle = col;
+  const names = drawRot%2 ? ['1','2','G'] : ['CH1','CH2','GND'];   // sideways there is only room for one letter
+  names.forEach((t,i)=>textC(ctx,t,i,-0.82,cfont(10)));
 }
 function gateBubble(ctx,x,y,r){ ctx.beginPath(); ar(ctx,x,y,r||0.18,0,Math.PI*2); ctx.stroke(); }
 function miniSign(ctx,x,y,ch){ uprightAt(ctx,x,y,()=>{ ctx.scale(1/drawScale,1/drawScale); ctx.fillStyle = ink(ch==='+' ? '#ff8a8a' : '#7ab8ff'); ctx.font=cfont(13,true); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ch,0,0); }); }
@@ -842,6 +926,7 @@ const ICONS = {
   fuse: svgWrap(`<line x1="1" y1="9" x2="5" y2="9"/><rect x="5" y="5" width="16" height="8" rx="4"/><line x1="5" y1="9" x2="21" y2="9"/><line x1="21" y1="9" x2="25" y2="9"/>`),
   ground: svgWrap(`<line x1="13" y1="1" x2="13" y2="8"/><line x1="6" y1="8" x2="20" y2="8"/><line x1="9" y1="11" x2="17" y2="11"/><line x1="11.5" y1="14" x2="14.5" y2="14"/>`),
   voltmeter: svgWrap(`<line x1="13" y1="1" x2="13" y2="4"/><circle cx="13" cy="10" r="6"/><text x="13" y="13" font-size="8" font-family="serif" text-anchor="middle" fill="currentColor" stroke="none">V</text><line x1="13" y1="16" x2="13" y2="18"/><text x="18" y="4" font-size="6" text-anchor="middle" fill="currentColor" stroke="none">+</text><text x="18" y="16.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none">−</text>`),
+  oscilloscope: svgWrap(`<rect x="2" y="2" width="22" height="13" rx="2"/><path d="M4.5 8.5 Q7 2.5 9.5 8.5 T14.5 8.5"/><circle cx="19.5" cy="6" r="1.3"/><circle cx="19.5" cy="11" r="1.3"/><line x1="7" y1="15" x2="7" y2="17.5"/><line x1="13" y1="15" x2="13" y2="17.5"/><line x1="19" y1="15" x2="19" y2="17.5"/>`),
   ammeter: svgWrap(`<line x1="1" y1="9" x2="7" y2="9"/><circle cx="13" cy="9" r="6"/><text x="13" y="12" font-size="8" font-family="serif" text-anchor="middle" fill="currentColor" stroke="none">A</text><line x1="19" y1="9" x2="25" y2="9"/><text x="4" y="5" font-size="6" text-anchor="middle" fill="currentColor" stroke="none">+</text><text x="22" y="6" font-size="7" text-anchor="middle" fill="currentColor" stroke="none">−</text>`),
   and: svgWrap(`<path d="M2 2 L11 2 A7 7 0 0 1 11 16 L2 16 Z"/><line x1="0" y1="5" x2="2" y2="5"/><line x1="0" y1="13" x2="2" y2="13"/><line x1="18" y1="9" x2="25" y2="9"/>`),
   or: svgWrap(`<path d="M2 2 Q9 2 12 9 Q9 16 2 16 Q5 9 2 2 Z"/><line x1="1.5" y1="5" x2="3.5" y2="5.3"/><line x1="1.5" y1="13" x2="3.5" y2="12.7"/><line x1="18" y1="9" x2="25" y2="9"/>`),
@@ -875,6 +960,7 @@ function drawGrid(){
 
 function render(){
   _autoNames = computeAutoNames();
+  watchScope();
   drawGrid();
   ctx.save();
   ctx.translate(view.offX, view.offY);
@@ -982,14 +1068,11 @@ function distToSeg(px,py,x1,y1,x2,y2){
   let t = len2? ((px-x1)*dx+(py-y1)*dy)/len2 : 0; t=Math.max(0,Math.min(1,t));
   const cx=x1+t*dx, cy=y1+t*dy; return Math.hypot(px-cx,py-cy);
 }
-// Remove oscilloscope trace buffers whose voltmeter/ammeter no longer exists (deleted component).
+// Drop captured data of oscilloscopes that no longer exist.
 function pruneScopeBuffers(){
-  if(scopeBuffers.size===0) return;
-  const liveIds = new Set(components.filter(c=>c.type==='voltmeter'||c.type==='ammeter').map(c=>c.id));
-  [...scopeBuffers.keys()].forEach(key=>{
-    const id = parseInt(key.slice(2), 10);
-    if(!liveIds.has(id)) scopeBuffers.delete(key);
-  });
+  if(!scopeBuffers.size) return;
+  const live = new Set(components.filter(c=>c.type==='oscilloscope').map(c=>c.id));
+  [...scopeBuffers.keys()].forEach(id=>{ if(!live.has(id)) scopeBuffers.delete(id); });
 }
 // ---- wire snapping: connect to a component pin, an existing wire vertex, or a point along a
 // wire's straight run (a "tap"/T-junction) — the tap case inserts a real vertex into that wire so
@@ -1611,15 +1694,31 @@ function solveLinear(A, b){
 // persistent per-component analog state across steps (for capacitor/inductor companions, diode state, gate outputs)
 const DIODE_RON = 0.5; // ohms, on-resistance of the piecewise-linear diode models
 function ensureAnalogState(c){
-  if(!c._an) c._an = { vC:0, iL:0, diodeOn:false, dState:0, gateHi:false, gateOut7:{} };
+  if(!c._an) c._an = { vC:0, iC:0, iL:0, vL:0, diodeOn:false, dState:0, gateHi:false, gateOut7:{} };
   return c._an;
 }
 function resetSim(){
-  simTime = 0; scopeBuffers.clear();
+  simTime = 0; scopeBuffers.clear(); settleSteps = 2;
   components.forEach(c=>{ c._an=null; if(c.type==='fuse') c.state.blown=false; if(c.type==='switch') {} });
 }
 
+// At least 50 steps per cycle of the fastest AC source, otherwise its waveform is under-sampled (and aliases above 1/(2·DT)).
+function updateTimeStep(){
+  // an edited AC source starts a new waveform: do not mix the old one into the scope's picture and measurements
+  const as = components.map(c=>(c.type==='vsource'||c.type==='isource') && c.props.mode==='AC' ? [c.id,c.props.amplitude,c.props.freq,c.props.phaseDeg].join() : '').join('|');
+  if(as!==acSig){ acSig=as; components.forEach(c=>{ if(c.type==='oscilloscope' && c.props.run) scopeBuffers.delete(c.id); }); }
+  let f=0; if(freqModeOn) components.forEach(c=>{ if((c.type==='vsource'||c.type==='isource') && c.props.mode==='AC') f=Math.max(f,Math.abs(c.props.freq)||0); });
+  const want = f>0 ? Math.min(DT_MAX, 1/(50*f)) : DT_MAX;
+  if(Math.abs(want-DT) > DT*1e-9){
+    DT = want; scopeBuffers.clear(); settleSteps = 2;    // one buffer holds one sample per DT
+    components.forEach(c=>{ if(c.type==='oscilloscope') c.props.tdiv = clampTdiv(c.props.tdiv); });
+  }
+}
 function simSubstep(){
+  updateTimeStep();
+  const sig = components.map(c=>c.type==='switch'?+!!c.state.closed:c.type==='pushbutton'?+!!c.state.pressed:c.type==='fuse'?+!!c.state.blown:'').join('');
+  if(sig!==switchSig){ switchSig=sig; settleSteps=2; }
+  theta = settleSteps>0 ? 1 : 0.55; if(settleSteps>0) settleSteps--;
   const net = buildNetlist();
   const N = net.numNodes; // node0 = ground
   const n = N-1; // unknowns for node voltages 1..N-1
@@ -1673,11 +1772,11 @@ function simSubstep(){
           stampG(nodes[0],nodes[2], 1/R1); stampG(nodes[2],nodes[1], 1/R2);
           break; }
         case 'capacitor': {
-          const Cf = c.props.capacitance*1e-6; const G = Cf/DT; const Ieq = G*an.vC;
+          const Cf = c.props.capacitance*1e-6; const G = Cf/(theta*DT); const Ieq = G*an.vC + (1-theta)/theta*an.iC;
           stampG(nodes[0],nodes[1], G); stampI(nodes[0],nodes[1], Ieq); break; }
         case 'inductor': {
-          const Lh = c.props.inductance*1e-3; const G = DT/Math.max(1e-9,Lh);
-          stampG(nodes[0],nodes[1], G); stampI(nodes[0],nodes[1], -an.iL); break; }
+          const Lh = c.props.inductance*1e-3; const G = theta*DT/Math.max(1e-9,Lh); const Ih = an.iL + (1-theta)*DT/Math.max(1e-9,Lh)*an.vL;
+          stampG(nodes[0],nodes[1], G); stampI(nodes[0],nodes[1], -Ih); break; }
         case 'diode': case 'zener': case 'schottky': {
           // piecewise-linear diode: forward = Vf in series with RON, off = leakage, zener reverse = Vz in series with RON
           const G = 1/DIODE_RON;
@@ -1753,6 +1852,7 @@ function simSubstep(){
     });
     iterResult = {sol, V};
     if(!changed) break;
+    if(theta!==1){ theta=1; } settleSteps=2;   // something switched inside this step: finish it (and the next ones) with the non-ringing rule
     // rebuild vsList E for gates for next iteration
     vsList.forEach(vs=>{ if(vs.isGate){ const an=ensureAnalogState(vs.comp); vs.E = an.gateHi?HIGH_V:LOW_V; } });
   }
@@ -1762,16 +1862,18 @@ function simSubstep(){
   components.forEach(c=>{
     const nodes = net.compNodes.get(c.id); const an = ensureAnalogState(c);
     switch(c.type){
-      case 'capacitor': { const vNow=V(nodes[0])-V(nodes[1]); an.vC=vNow; c.lastSim={value:vNow}; break; }
-      case 'inductor': { const vNow=V(nodes[0])-V(nodes[1]); const G=DT/Math.max(1e-9,c.props.inductance*1e-3);
-        an.iL = an.iL + G*vNow; c.lastSim={value:an.iL}; break; }
+      case 'capacitor': { const vNow=V(nodes[0])-V(nodes[1]), G=c.props.capacitance*1e-6/(theta*DT);
+        an.iC = G*(vNow-an.vC) - (1-theta)/theta*an.iC; an.vC=vNow; c.lastSim={value:vNow}; break; }
+      case 'inductor': { const vNow=V(nodes[0])-V(nodes[1]); const g=DT/Math.max(1e-9,c.props.inductance*1e-3);
+        an.iL += g*(theta*vNow+(1-theta)*an.vL); an.vL=vNow; c.lastSim={value:an.iL}; break; }
       case 'resistor': { const v=V(nodes[0])-V(nodes[1]); c.lastSim={value:v, current:v/Math.max(1e-6,c.props.resistance)}; break; }
       case 'diode': case 'zener': case 'schottky': { const v=V(nodes[0])-V(nodes[1]);
         const i = an.dState===1 ? Math.max(0,(v-c.props.vf)/DIODE_RON) : an.dState===-1 ? Math.min(0,(v+c.props.vz)/DIODE_RON) : 0;
         c.lastSim={current:i, value:v, state:an.dState}; break; }
       case 'led': { const v=V(nodes[0])-V(nodes[1]); const Ron=15; const Vf={red:1.8,green:2.1,blue:3.0,yellow:2.0,white:3.1}[c.props.color]||1.8;
         const i = an.diodeOn ? Math.max(0,(v-Vf)/Ron) : 0; c.lastSim={current:i, on:an.diodeOn}; break; }
-      case 'voltmeter': { const v=V(nodes[0])-V(nodes[1]); c.lastSim={value:v}; pushScope('V:'+c.id, v, 'V '+c.id, '#4da3ff'); break; }
+      case 'voltmeter': { const v=V(nodes[0])-V(nodes[1]); c.lastSim={value:v}; break; }
+      case 'oscilloscope': pushScope(c, V(nodes[0])-V(nodes[2]), V(nodes[1])-V(nodes[2])); break;
       case 'isource': { const v=V(nodes[0])-V(nodes[1]); let I;
         if(c.props.mode==='AC'){ const ph=(c.props.phaseDeg||0)*Math.PI/180; I = freqModeOn ? c.props.amplitude*Math.sin(2*Math.PI*c.props.freq*simTime+ph) : c.props.amplitude*Math.sin(ph); }
         else { I = c.props.current; }
@@ -1784,7 +1886,7 @@ function simSubstep(){
   // ammeters & sources current from vsList extra unknowns
   vsList.forEach((vs,k)=>{
     const I = iterResult.sol[n+k];
-    if(vs.isAmmeter){ vs.comp.lastSim = {value: I}; pushScope('A:'+vs.comp.id, I, 'A '+vs.comp.id, '#3ddc97'); }
+    if(vs.isAmmeter){ vs.comp.lastSim = {value: I}; }
     if(vs.comp.type==='vsource'){ vs.comp.lastSim = {current:I}; }
   });
   // fuse blow check
@@ -1798,17 +1900,18 @@ function simSubstep(){
   });
 
   simTime += DT;
-  document.getElementById('timeDisp').textContent = 't = '+simTime.toFixed(4)+' s';
+  document.getElementById('timeDisp').textContent = 't = '+simTime.toFixed(DT<2e-5?6:4)+' s';
   document.getElementById('nodeCount').textContent = (N-1)+' node(s)'+(net.hasGround?'':' — ⚠ no ground');
   document.getElementById('warnMsg').textContent = net.hasGround ? '' : 'Add a Ground component for accurate results';
 }
 
-function pushScope(id, v, label, color){
-  if(!freqModeOn) return; // static-phasor mode: nothing varies with time, oscilloscope is disabled
-  if(!scopeBuffers.has(id)) scopeBuffers.set(id, {label, color, data:[]});
-  const buf = scopeBuffers.get(id);
-  buf.data.push({t:simTime, v});
-  while(buf.data.length && buf.data[0].t < simTime-SCOPE_WINDOW) buf.data.shift();
+function scopeBuf(c){ if(!scopeBuffers.has(c.id)) scopeBuffers.set(c.id, {n:[[],[]]}); return scopeBuffers.get(c.id); }
+function pushScope(c, v1, v2){
+  if(!freqModeOn || !c.props.run) return; // static-phasor mode has no time axis; a stopped scope keeps its picture
+  const n = scopeBuf(c).n;
+  n[0].push(v1); n[1].push(v2);
+  if(n[0].length > SCOPE_MAX+8000){ n[0].splice(0,8000); n[1].splice(0,8000); }
+  if(c.props.single && n[0].length%20===0){ const v = scopeView(c); if(v && v.trig){ c.props.run=false; c.props.single=false; } }
 }
 
 /* ============================== SIM LOOP ============================== */
@@ -1824,21 +1927,100 @@ function tick(){
 /* ============================== SCOPE ============================== */
 const scopeCanvas = document.getElementById('scope');
 const sctx = scopeCanvas.getContext('2d');
-// ---- oscilloscope: 10×8 div graticule, DC-coupled channels with auto 1-2-5 V/div, rising-edge trigger on CH1
-const SCOPE_CH_COLORS = ['#f5e663','#4fd6ff','#ff6ad5','#5dff8f'];   // CH1 yellow, CH2 cyan, CH3 magenta, CH4 green
 function niceCeil(x){ const e=Math.pow(10,Math.floor(Math.log10(x))); for(const m of [1,2,5,10]) if(m*e>=x*0.999) return m*e; return 10*e; }
+function step125(x, dir){ // next value in the 1-2-5 series
+  const e=Math.floor(Math.log10(x)+1e-9), m=Math.round(x/Math.pow(10,e)), S=[1,2,5]; let i=S.indexOf(m)+dir, ee=e;
+  if(i>2){ i=0; ee++; } if(i<0){ i=2; ee--; } return +(S[i]*Math.pow(10,ee)).toPrecision(3);
+}
 function siFmt(v, unit){
-  const a=Math.abs(v); if(a===0) return '0 '+unit;
+  const a=Math.abs(v); if(a<1e-12) return '0 '+unit;
   const P=[[1e-9,'n'],[1e-6,'µ'],[1e-3,'m'],[1,''],[1e3,'k']];
   let p=P[0]; for(const q of P) if(a>=q[0]*0.9995) p=q;
   return nf(v/p[0], a/p[0]>=100?0:a/p[0]>=10?1:2)+' '+p[1]+unit;
 }
+// time/div limits that the current step size and buffer length can actually show
+function clampTdiv(t){
+  const lo = niceCeil(DT*5); let hi = 1; while(hi>lo && hi*10/DT > SCOPE_MAX*0.9) hi = step125(hi,-1);
+  return Math.min(hi, Math.max(lo, t));
+}
+function pinConnected(c, i){
+  const p=absPin(c,DEFS[c.type].pins[i]), hit=q=>q.x===p.x&&q.y===p.y;
+  return wires.some(w=>w.pts.some(hit)) || components.some(o=>o!==c && DEFS[o.type].pins.some(q=>hit(absPin(o,q))));
+}
+// The monitor in the sidebar belongs to the selected oscilloscope, otherwise the one shown last, otherwise the first.
+let scopeShownId = null;
+function activeScope(){
+  if(selected && selected.kind==='comp' && selected.obj.type==='oscilloscope'){ scopeShownId = selected.obj.id; return selected.obj; }
+  const all = components.filter(c=>c.type==='oscilloscope');
+  const c = all.find(o=>o.id===scopeShownId) || all[0] || null;
+  scopeShownId = c ? c.id : null;
+  return c;
+}
+// Work out what a scope is showing right now: visible sample range, trigger, and per-channel scale/offset/position.
+function acPeriod(){ // samples in one cycle of the slowest AC source, 0 when everything is DC
+  let f=Infinity; if(freqModeOn) components.forEach(c=>{ if((c.type==='vsource'||c.type==='isource') && c.props.mode==='AC' && c.props.freq>0) f=Math.min(f,c.props.freq); });
+  return f<Infinity ? 1/(f*DT) : 0;
+}
+function scopeView(c){
+  const buf = scopeBuffers.get(c.id), P = c.props; if(!buf) return null;
+  const N = buf.n[0].length; if(N<2) return null;
+  const per = acPeriod(); if(P.autoT && per) P.tdiv = clampTdiv(niceCeil(2*per*DT/10));   // about two cycles on screen
+  const W = Math.max(10,Math.round(P.tdiv*10/DT)), traces = [];
+  // scale, trigger level and measurements look at whole cycles of the signal, not just at what fits on the screen
+  const from = Math.max(0, N-Math.max(Math.round(W*1.6), Math.ceil(per*2.2)));
+  const done = !per || N>=per || N>=SCOPE_MAX ? 1 : N/per;
+  [1,2].forEach(ch=>{
+    if(!P['ch'+ch] || !pinConnected(c,ch-1)) return;
+    const data = buf.n[ch-1]; let mn=Infinity, mx=-Infinity, sum=0;
+    for(let k=from;k<N;k++){ const v=data[k]; if(v<mn) mn=v; if(v>mx) mx=v; sum+=v; }
+    const off = P['c'+ch]==='AC' ? scopeMeasure({data,off:0},from,N,per).avg : 0;   // average over whole cycles, not a cut-off one
+    traces.push({ch, data, off, mn:mn-off, mx:mx-off, vdiv:P['v'+ch], pos:P['p'+ch]});
+  });
+  if(P.auto) traces.forEach((t,i)=>{ // each channel gets its own half of the screen
+    const room = traces.length>1 ? 2 : 4;
+    t.vdiv = Math.min(1000, niceCeil(Math.max(Math.abs(t.mn),Math.abs(t.mx),1e-3)/room));
+    t.pos = traces.length>1 ? (i===0?2:-2) : 0;
+  });
+  // edge trigger: the latest crossing with half a screen on both sides, so repeating signals stand still
+  let trig=false, frac=0, i0 = N>=W ? N-W : 0, level=null;
+  const s = traces.find(t=>t.ch===P.src);
+  if(s){
+    level = P.level!=null ? P.level : (s.mn+s.mx)/2;
+    if(s.mx-s.mn > 1e-6){
+      const h=Math.floor(W/2), L=level+s.off, d=s.data, up=P.slope>0;
+      for(let k=N-(W-h); k-h>=0 && k>0; k--) if(up ? (d[k-1]<L && d[k]>=L) : (d[k-1]>L && d[k]<=L)){ i0=k-h; frac=(L-d[k-1])/(d[k]-d[k-1])-1; trig=true; break; }
+    }
+  }
+  return {N, W, from, per, done, i0, frac, trig, level, src:s, traces};
+}
+function scopeMeasure(t, a, b, per){ // samples a..b; rms and average over whole cycles
+  const d=t.data; let mn=Infinity,mx=-Infinity,kn=a,kx=a;
+  for(let k=a;k<b;k++){ const v=d[k]; if(v<mn){mn=v;kn=k;} if(v>mx){mx=v;kx=k;} }
+  // the true crest of a smooth wave lies between two samples: fit a parabola through it (corners are left alone)
+  const crest=k=>{ if(k<a+2||k>b-3) return d[k]; const c0=d[k-1]-2*d[k]+d[k+1], c1=d[k-2]-2*d[k-1]+d[k], c2=d[k]-2*d[k+1]+d[k+2];
+    return c0 && c1/c0>0.8 && c1/c0<1.2 && c2/c0>0.8 && c2/c0<1.2 ? d[k]-Math.pow(d[k+1]-d[k-1],2)/(8*c0) : d[k]; };
+  mx=crest(kx)-t.off; mn=crest(kn)-t.off;
+  const mid=(mn+mx)/2, hy=(mx-mn)*0.1, X=[]; let armed=false;
+  if(mx-mn>1e-6) for(let k=a+1;k<b;k++){ const v=d[k]-t.off; if(v<mid-hy) armed=true; else if(armed && v>=mid){ const u=d[k-1]-t.off; X.push(k-1+(mid-u)/((v-u)||1)); armed=false; } }
+  const p = X.length>1 ? (X[X.length-1]-X[0])/(X.length-1) : 0;
+  let r0=a, r1=b;
+  if(p){ r0=Math.round(X[0]); r1=Math.round(X[X.length-1]); }
+  else if(per && b-a>=per) r0=b-Math.round(Math.floor((b-a)/per)*per);
+  let q=0, m=0; for(let k=r0;k<r1;k++){ const v=d[k]-t.off; q+=v*v; m+=v; }
+  const n=Math.max(1,r1-r0);
+  return {vp:Math.max(Math.abs(mn),Math.abs(mx)), pp:mx-mn, rms:Math.sqrt(q/n), avg:m/n, f:p?1/(p*DT):null};
+}
 function drawScope(){
-  pruneScopeBuffers(); // safety net: drop traces for any voltmeter/ammeter that no longer exists
-  const dpr = window.devicePixelRatio||1, cw = scopeCanvas.clientWidth||280, ch = scopeCanvas.clientHeight||210;
-  if(scopeCanvas.width!==Math.round(cw*dpr) || scopeCanvas.height!==Math.round(ch*dpr)){ scopeCanvas.width=Math.round(cw*dpr); scopeCanvas.height=Math.round(ch*dpr); }
+  pruneScopeBuffers();
+  const c = activeScope(), panel = document.getElementById('scopePanel');
+  panel.hidden = !c; if(!c) return;
+  const P = c.props, v = scopeView(c);
+  document.getElementById('scopeTitle').textContent = 'Oscilloscope · '+(nameOf(c)||'#'+c.id);
+  syncScopeKeys(c, v);
+  const dpr = window.devicePixelRatio||1, W = scopeCanvas.clientWidth||280, H = scopeCanvas.clientHeight||210;
+  if(scopeCanvas.width!==Math.round(W*dpr) || scopeCanvas.height!==Math.round(H*dpr)){ scopeCanvas.width=Math.round(W*dpr); scopeCanvas.height=Math.round(H*dpr); }
   const g = sctx; g.setTransform(dpr,0,0,dpr,0,0);
-  const W=cw, H=ch, top=14, bot=H-14, left=2, right=W-2, sw=right-left, sh=bot-top, dx=sw/10, dy=sh/8;
+  const top=14, bot=H-14, left=2, right=W-2, sw=right-left, sh=bot-top, dx=sw/10, dy=sh/8;
   // screen + phosphor vignette
   g.clearRect(0,0,W,H);
   const bg=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.75); bg.addColorStop(0,'#08130f'); bg.addColorStop(1,'#020504');
@@ -1858,74 +2040,93 @@ function drawScope(){
   const legend = document.getElementById('scopeLegend'); legend.innerHTML='';
   const font = '10px ui-monospace,Menlo,Consolas,monospace';
   const status = (txt,col,x,align)=>{ g.font=font; g.textAlign=align||'left'; g.textBaseline='middle'; g.fillStyle=col; g.fillText(txt,x,7); };
-  const centreMsg = (txt)=>{ g.font='11px system-ui,sans-serif'; g.fillStyle='rgba(150,190,180,0.55)'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt, W/2, cy-12); };
-  if(!freqModeOn){
-    status('STOP','#ff5d6c',4); centreMsg('Disabled — AC Freq is OFF (static phasors)'); return;
-  }
-  const active = [...scopeBuffers.entries()].filter(([id,buf])=>buf.data.length>=2).slice(0,4);
-  const WIN = SCOPE_WINDOW/2;                         // visible span: 10 div
-  status(running?'RUN':'STOP', running?'#3ddc97':'#ff5d6c', 4);
-  status('H '+siFmt(WIN/10,'s'), '#e7ecf7', W-4, 'right');
-  if(!active.length){ status('Auto','#8b97b8', 34); centreMsg('Add a voltmeter or ammeter, then Run'); return; }
-  // trigger: latest rising crossing of CH1's mid level that leaves half a screen of data after it
-  const d1 = active[0][1].data;
-  let mn=Infinity, mx=-Infinity; d1.forEach(p=>{ if(p.v<mn) mn=p.v; if(p.v>mx) mx=p.v; });
-  const level=(mn+mx)/2; let trigT=null;
-  if(mx-mn > 1e-9){
-    for(let k=d1.length-1;k>0;k--){
-      if(d1[k].t > simTime-WIN/2) continue;
-      if(d1[k].t - WIN/2 < d1[0].t) break;
-      if(d1[k-1].v < level && d1[k].v >= level){ trigT=d1[k].t; break; }
-    }
-  }
-  const t0 = trigT!=null ? trigT-WIN/2 : simTime-WIN;
-  status(trigT!=null?"Trig'd":'Auto', trigT!=null?'#3ddc97':'#ffb74d', 34);
-  // trigger position marker at top centre
+  const centreMsg = txt=>{ g.font='11px system-ui,sans-serif'; g.fillStyle='rgba(170,210,200,0.8)'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt, W/2, cy-14); };
+  if(!freqModeOn){ status('STOP','#ff5d6c',4); centreMsg('Turn AC Freq ON to use the oscilloscope'); return; }
+  if(!P.run) status('STOP','#ff5d6c',4); else if(!running) status('PAUSED','#ffb74d',4); else status(P.single?'SINGLE':'RUN', P.single?'#ff9f43':'#3ddc97', 4);
+  status('H '+siFmt(P.tdiv,'s'), '#e7ecf7', W-4, 'right');
+  const wired = [1,2].filter(ch=>pinConnected(c,ch-1));
+  if(!wired.length){ centreMsg('Wire CH1 or CH2 to the circuit'); return; }
+  if(!v){ centreMsg('Press ▶ Run to start'); return; }
+  if(!v.traces.length){ centreMsg('Channel is off'); return; }
+  status(v.trig?"Trig'd":'Auto', v.trig?'#3ddc97':'#ffb74d', 50);
   g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(cx-4,top); g.lineTo(cx+4,top); g.lineTo(cx,top+5); g.closePath(); g.fill();
-  const n = active.length, divsPer = 4/n;           // each channel gets its own vertical position, like a real scope's offset knob
-  active.forEach(([key,buf], i)=>{
-    const col = SCOPE_CH_COLORS[i];
-    const unit = key[0]==='A' ? 'A' : 'V';
-    const comp = components.find(c=>c.id===parseInt(key.slice(2),10));
-    const nm = (comp && nameOf(comp)) || buf.label;
-    const groundY = top + sh*(i+0.5)/n;
-    let peak=0, vmn=Infinity, vmx=-Infinity; buf.data.forEach(p=>{ peak=Math.max(peak,Math.abs(p.v)); if(p.v<vmn) vmn=p.v; if(p.v>vmx) vmx=p.v; });
-    const vdiv = niceCeil(Math.max(peak, unit==='A'?1e-6:1e-3)/(divsPer*0.9));
-    // ground marker on the left edge
-    g.fillStyle=col; g.beginPath(); g.moveTo(left,groundY-5); g.lineTo(left+8,groundY); g.lineTo(left,groundY+5); g.closePath(); g.fill();
-    g.fillStyle='#000'; g.font='bold 8px sans-serif'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(String(i+1), left+1, groundY+0.5);
-    // trace with phosphor glow
+  v.traces.forEach((t,i)=>{
+    const col = SCOPE_CH_COLORS[t.ch-1], zeroY = cy - t.pos*dy, Y = val => zeroY - val/t.vdiv*dy;
+    // trace with phosphor glow; min/max per pixel column so long time bases stay fast and lose no peaks
     g.save(); g.beginPath(); g.rect(left,top,sw,sh); g.clip();
-    const path = new Path2D(); let started=false;
-    buf.data.forEach(p=>{
-      if(p.t < t0-WIN*0.02 || p.t > t0+WIN*1.02) return;
-      const x = left + (p.t-t0)/WIN*sw, y = groundY - (p.v/vdiv)*dy;
-      if(!started){ path.moveTo(x,y); started=true; } else path.lineTo(x,y);
-    });
-    g.lineJoin='round'; g.lineCap='round';
-    g.strokeStyle=col; g.globalAlpha=0.25; g.lineWidth=4; g.shadowColor=col; g.shadowBlur=8; g.stroke(path);
+    const path = new Path2D(), a=Math.max(0,v.i0), b=Math.min(t.data.length,v.i0+v.W+1), per=v.W/sw, X=k=>left+(k-v.i0-v.frac)/v.W*sw;
+    if(per<=2){ for(let k=a;k<b;k++){ const y=Y(t.data[k]-t.off); if(k===a) path.moveTo(X(k),y); else path.lineTo(X(k),y); } }
+    else for(let k=a, first=true;k<b;k+=per){
+      let mn=Infinity,mx=-Infinity,im=0,ix=0; for(let j=Math.floor(k);j<Math.min(b,Math.floor(k+per));j++){ const u=t.data[j]; if(u<mn){mn=u;im=j;} if(u>mx){mx=u;ix=j;} }
+      if(mn===Infinity) break;
+      const y1=Y((im<ix?mn:mx)-t.off), y2=Y((im<ix?mx:mn)-t.off), x=X(k);
+      if(first){ path.moveTo(x,y1); first=false; } else path.lineTo(x,y1); path.lineTo(x,y2);
+    }
+    g.lineJoin='round'; g.lineCap='round'; g.strokeStyle=col;
+    g.globalAlpha=0.25; g.lineWidth=4; g.shadowColor=col; g.shadowBlur=8; g.stroke(path);
     g.globalAlpha=1; g.shadowBlur=3; g.lineWidth=1.4; g.stroke(path);
     g.restore();
-    if(i===0 && trigT!=null){ // trigger level marker on the right edge
-      const ty = groundY - (level/vdiv)*dy;
-      g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(right,ty-4); g.lineTo(right-7,ty); g.lineTo(right,ty+4); g.closePath(); g.fill();
-    }
-    // bottom status bar: channel scale
-    g.font=font; g.textBaseline='middle'; g.textAlign='left';
-    const lx = 4 + i*(W-8)/Math.max(n,2);
-    g.fillStyle=col; g.fillRect(lx, H-12, 11, 10); g.fillStyle='#000'; g.font='bold 9px sans-serif'; g.textAlign='center'; g.fillText(String(i+1), lx+5.5, H-6.5);
-    g.font=font; g.textAlign='left'; g.fillStyle=col; g.fillText(siFmt(vdiv,unit), lx+14, H-7);
-    // measurements: Vpp, mean, frequency from rising crossings
-    let crossings=[]; const lvl=(vmn+vmx)/2;
-    if(vmx-vmn>1e-9) for(let k=1;k<buf.data.length;k++) if(buf.data[k-1].v<lvl && buf.data[k].v>=lvl) crossings.push(buf.data[k].t);
-    const freq = crossings.length>=2 ? (crossings.length-1)/(crossings[crossings.length-1]-crossings[0]) : null;
-    const mean = buf.data.reduce((a,p)=>a+p.v,0)/buf.data.length;
-    const row=document.createElement('div'); row.className='ch';
-    row.innerHTML = `<span class="badge" style="background:${col}">CH${i+1}</span><span style="color:${col}">${nm}</span>`
-      + `<span>${siFmt(vdiv,unit)}/div</span><span>pp ${siFmt(vmx-vmn,unit)}</span>`
-      + (freq? `<span>f ${nf(freq,2)} Hz</span>` : `<span>avg ${siFmt(mean,unit)}</span>`);
+    // zero-volt marker, parked at the edge when the zero line is off screen
+    const my=Math.max(top+5,Math.min(bot-5,zeroY));
+    g.fillStyle=col; g.beginPath(); g.moveTo(left,my-5); g.lineTo(left+8,my); g.lineTo(left,my+5); g.closePath(); g.fill();
+    g.fillStyle='#000'; g.font='bold 8px sans-serif'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(String(t.ch), left+1, my+0.5);
+    if(t===v.src){ const ty=Math.max(top+4,Math.min(bot-4,Y(v.level))); g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(right,ty-4); g.lineTo(right-7,ty); g.lineTo(right,ty+4); g.closePath(); g.fill(); }
+    const lx = 4+i*(W-8)/2;
+    g.fillStyle=col; g.fillRect(lx,H-12,11,10); g.fillStyle='#000'; g.font='bold 9px sans-serif'; g.textAlign='center'; g.fillText(String(t.ch),lx+5.5,H-6.5);
+    g.font=font; g.textAlign='left'; g.fillStyle=col; g.fillText(siFmt(t.vdiv,'V')+' '+P['c'+t.ch], lx+14, H-7);
+    const m=scopeMeasure(t,v.from,v.N,v.per), row=document.createElement('div'); row.className='ch';
+    row.innerHTML = `<span class="badge" style="background:${col}">CH${t.ch}</span>` + (v.done<1
+      ? `<span>measuring first cycle… ${Math.floor(v.done*100)}%</span>`
+      : `<span>Vp ${siFmt(m.vp,'V')}</span><span>Vpp ${siFmt(m.pp,'V')}</span><span>rms ${siFmt(m.rms,'V')}</span>`
+        + (m.f ? `<span>${siFmt(m.f,'Hz')}</span>` : v.per && m.pp>1e-6 ? '' : `<span>avg ${siFmt(m.avg,'V')}</span>`));
     legend.appendChild(row);
   });
+}
+/* ---- scope front panel ---- */
+function syncScopeKeys(c, v){
+  const P=c.props, k=n=>document.querySelector(`#scopeKeys [data-sk="${n}"]`), set=(n,cls,on)=>k(n).classList.toggle(cls,!!on);
+  set('run','on',P.run); set('run','stop',!P.run); set('single','arm',P.single); set('auto','on',P.auto);
+  [1,2].forEach(ch=>{
+    set('ch'+ch,'on',P['ch'+ch]); k('ch'+ch).setAttribute('aria-pressed',!!P['ch'+ch]);
+    const t = v && v.traces.find(x=>x.ch===ch);
+    document.getElementById('skV'+ch).textContent = siFmt(t?t.vdiv:P['v'+ch],'V');
+    k('c'+ch).textContent = P['c'+ch];
+  });
+  document.getElementById('skT').textContent = siFmt(P.tdiv,'s');
+  k('src').textContent='CH'+P.src; k('slope').textContent = P.slope>0?'↑ Rise':'↓ Fall';
+}
+function scopeKey(c, key){
+  const P=c.props, v=scopeView(c);
+  const manual = ()=>{ if(!P.auto) return; if(v) v.traces.forEach(t=>{ P['v'+t.ch]=t.vdiv; P['p'+t.ch]=t.pos; }); P.auto=false; }; // keep the current picture, then adjust from it
+  const clear = ()=>scopeBuffers.delete(c.id);
+  if(key==='run'){ P.run=!P.run; P.single=false; if(P.run) clear(); }
+  else if(key==='single'){ clear(); P.single=true; P.run=true; }
+  else if(key==='auto'){
+    P.auto=true; P.autoT=true; P.level=null; P.slope=1; P.c1=P.c2='DC';
+    const on=[1,2].filter(ch=>pinConnected(c,ch-1)); on.forEach(ch=>P['ch'+ch]=true); if(on.length) P.src=on[0];
+    const buf=scopeBuffers.get(c.id);
+    if(buf && on.length){ const m=scopeMeasure({data:buf.n[on[0]-1],off:0},0,buf.n[0].length,0); if(m.f && !acPeriod()) P.tdiv=clampTdiv(niceCeil(2/m.f/10)); }
+    if(!P.run){ clear(); P.run=true; } P.single=false;
+  }
+  else if(key==='ch1'||key==='ch2') P[key]=!P[key];
+  else if(key==='c1'||key==='c2') P[key]=P[key]==='DC'?'AC':'DC';
+  else if(/^v[12][+-]$/.test(key)){ manual(); const n='v'+key[1]; P[n]=Math.min(1000,Math.max(0.001,step125(P[n],key[2]==='+'?1:-1))); }
+  else if(/^p[12][+-]$/.test(key)){ manual(); const n='p'+key[1]; P[n]=Math.max(-4,Math.min(4,P[n]+(key[2]==='+'?0.5:-0.5))); }
+  else if(key==='t+'||key==='t-'){ P.autoT=false; P.tdiv=clampTdiv(step125(P.tdiv,key==='t+'?1:-1)); }
+  else if(key==='src'){ P.src=P.src===1?2:1; P.level=null; }
+  else if(key==='slope') P.slope=-P.slope;
+  else if(key==='l50') P.level=null;
+  else if((key==='l+'||key==='l-') && v && v.src) P.level=+(v.level+(key==='l+'?0.25:-0.25)*v.src.vdiv).toPrecision(6);
+  drawScope();
+}
+document.getElementById('scopeKeys').addEventListener('click', e=>{
+  const b=e.target.closest('[data-sk]'), c=activeScope(); if(b && c) scopeKey(c, b.dataset.sk);
+});
+// redraw when a scope is added, removed, selected, renamed or rewired while the circuit is not running
+let scopeSig='';
+function watchScope(){
+  const c=activeScope(), sig = c ? [c.id,nameOf(c),running,c.props.run,pinConnected(c,0),pinConnected(c,1),scopeBuffers.has(c.id)].join('|') : '';
+  if(sig!==scopeSig){ scopeSig=sig; drawScope(); }
 }
 
 /* ============================== READOUTS ============================== */
@@ -2040,6 +2241,7 @@ function refreshRightPanel(){
       }
       if(isSourceType && c.props.mode==='AC' && k==='form'){ c.props.form = inp.value; refreshRightPanel(); return; }
       let v = inp.type==='number'||inp.type==='range' ? parseFloat(inp.value) : inp.value;
+      if(typeof v==='number' && !Number.isFinite(v)) return;   // half-typed number: keep the last valid value
       c.props[k]=v;
     });
   });
@@ -2059,21 +2261,21 @@ function resizeCanvasToWrap(){
 // starter demo circuit: AC voltage source -> resistor -> bulb (LED) in series, with a voltmeter
 // across the resistor and an ammeter right after the bulb, closed through a ground reference.
 (function demo(){
-  const src = addComponent('vsource', 2, 5); src.props.mode='AC'; src.props.amplitude=10; src.props.freq=2; src.props.phaseDeg=0; // + (2,5), − (4,5)
+  const src = addComponent('vsource', 4, 5); src.rot=2; src.props.mode='AC'; src.props.amplitude=10; src.props.freq=2; src.props.phaseDeg=0; // + (4,5) drives the circuit, − (2,5) is grounded
   const res = addComponent('resistor', 5, 5); res.props.resistance=330;     // a (5,5), b (7,5)
-  const bulb = addComponent('led', 10, 5); bulb.rot = 2;                      // anode (10,5), cathode (8,5) — forward-biased
-  const amm = addComponent('ammeter', 13, 5); amm.rot = 2;                    // + (13,5), − (11,5): conventional current enters + so it reads positive
-  const gnd = addComponent('ground', 2, 7);
-  const vm = addComponent('voltmeter', 7, 2); vm.rot = 1;                     // + (7,2), − (5,2): spans the resistor
+  const bulb = addComponent('led', 8, 5);                                     // anode (8,5), cathode (10,5) — conducts on the positive half cycle
+  const amm = addComponent('ammeter', 11, 5);                                 // + (11,5), − (13,5)
+  const gnd = addComponent('ground', 1, 7);
+  const vm = addComponent('voltmeter', 5, 2); vm.rot = 3;                     // + (5,2), − (7,2): spans the resistor
 
-  wires.push({id:nextId++, pts:manhattan({x:4,y:5},{x:5,y:5})});     // source(−) -> resistor(a)
-  wires.push({id:nextId++, pts:manhattan({x:7,y:5},{x:8,y:5})});     // resistor(b) -> bulb cathode
-  wires.push({id:nextId++, pts:manhattan({x:10,y:5},{x:11,y:5})});   // bulb anode -> ammeter(−)
-  wires.push({id:nextId++, pts:manhattan({x:13,y:5},{x:13,y:7})});   // ammeter(+) -> down
-  wires.push({id:nextId++, pts:manhattan({x:13,y:7},{x:2,y:7})});    // ground rail (includes ground pin)
-  wires.push({id:nextId++, pts:manhattan({x:2,y:7},{x:2,y:5})});     // rail -> source(+)
-  wires.push({id:nextId++, pts:manhattan({x:5,y:2},{x:5,y:5})});     // voltmeter(−) -> resistor(a) node
-  wires.push({id:nextId++, pts:manhattan({x:7,y:2},{x:7,y:5})});     // voltmeter(+) -> resistor(b) node
+  wires.push({id:nextId++, pts:manhattan({x:4,y:5},{x:5,y:5})});     // source(+) -> resistor(a)
+  wires.push({id:nextId++, pts:manhattan({x:7,y:5},{x:8,y:5})});     // resistor(b) -> bulb anode
+  wires.push({id:nextId++, pts:manhattan({x:10,y:5},{x:11,y:5})});   // bulb cathode -> ammeter(+)
+  wires.push({id:nextId++, pts:manhattan({x:13,y:5},{x:13,y:7})});   // ammeter(−) -> down
+  wires.push({id:nextId++, pts:manhattan({x:13,y:7},{x:1,y:7})});    // ground rail (includes ground pin)
+  wires.push({id:nextId++, pts:[{x:1,y:7},{x:1,y:5},{x:2,y:5}]});     // rail -> source(−)
+  wires.push({id:nextId++, pts:manhattan({x:5,y:2},{x:5,y:5})});     // voltmeter(+) -> resistor(a) node
+  wires.push({id:nextId++, pts:manhattan({x:7,y:2},{x:7,y:5})});     // voltmeter(−) -> resistor(b) node
   selected=null; refreshRightPanel();
   // the starter demo itself shouldn't be sitting in the undo history — start the user with a clean slate
   historyStack = []; redoStack = []; updateUndoRedoButtons();
