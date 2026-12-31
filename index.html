@@ -59,6 +59,37 @@
   #scopeKeys button.arm{background:#b36b12;border-color:#ff9f43;color:#fff;}
   #scopeKeys [data-ch="1"] .sk-ch.on{background:#f5e663;border-color:#f5e663;color:#111;}
   #scopeKeys [data-ch="2"] .sk-ch.on{background:#4fd6ff;border-color:#4fd6ff;color:#111;}
+  #scopeHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:12px;}
+  #scopeHead .btn{padding:3px 8px;font-size:11.5px;}
+  #scopeAway{padding:0 12px 10px;}
+  #hKnob{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6680,#2a3040 70%);border:1px solid #59637c;box-shadow:0 2px 4px rgba(0,0,0,.5);cursor:ew-resize;touch-action:none;position:relative;}
+  #hKnob span{position:absolute;inset:0;border-radius:50%;}
+  #hKnob span::after{content:'';position:absolute;left:50%;top:3px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:#ff9f43;}
+  #hKnob:focus-visible{outline:2px solid #4da3ff;outline-offset:2px;}
+  #skH{flex:1 0 58px;text-align:center;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#e7ecf7;white-space:nowrap;}
+  /* large oscilloscope: the same screen and keys, moved into a dialog */
+  #scopeDialog{width:min(1240px,96vw);height:min(840px,94vh);max-width:none;max-height:none;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-sizing:border-box;}
+  #scopeDialog[open]{display:flex;flex-direction:column;gap:10px;}
+  #scopeDialog::backdrop{background:rgba(4,7,14,.7);}
+  #scopeDlgHead{display:flex;align-items:center;gap:8px;}
+  #scopeDlgHead h2{margin:0;padding:0;flex:1;font-size:15px;}
+  #scopeDlgBody{flex:1;min-height:0;}
+  #scopeDlgBody #scopeBox{height:100%;padding:0;display:flex;flex-direction:column;min-height:0;}
+  #scopeDlgBody #scopeBezel{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:12px;}
+  #scopeDlgBody #scope{height:100%;aspect-ratio:auto;min-height:0;}
+  #scopeDlgBody #scopeKeys{padding:0;gap:12px;overflow-y:auto;}
+  #scopeDlgBody #scopeKeys button{min-height:38px;font-size:12px;}
+  #scopeDlgBody .sk-knob b,#scopeDlgBody #skH{font-size:13px;}
+  #scopeDlgBody #hKnob{width:60px;height:60px;}
+  #scopeDlgBody #hKnob span::after{width:4px;height:18px;top:5px;margin-left:-2px;}
+  #scopeDlgBody #scopeLegend{font-size:14px;flex:0 0 auto;padding-top:10px;}
+  @media (max-width:820px){
+    #scopeDlgBody{overflow-y:auto;}
+    #scopeDlgBody #scopeBox{height:auto;}
+    #scopeDlgBody #scopeBezel{display:block;}
+    #scopeDlgBody #scope{height:auto;aspect-ratio:4/3;}
+    #scopeDlgBody #scopeKeys{padding-top:12px;}
+  }
   .sk-knob{display:flex;align-items:center;flex:1 1 auto;gap:2px;}
   .sk-knob b{flex:1 0 50px;text-align:center;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#e7ecf7;white-space:nowrap;}
   #scopeLegend{display:flex;flex-direction:column;gap:3px;padding:6px 1px 2px;font:11px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);}
@@ -164,7 +195,8 @@
 
   <aside id="right">
     <div id="scopePanel" hidden>
-      <h2 id="scopeTitle">Oscilloscope</h2>
+      <div id="scopeHead"><h2 id="scopeTitle">Oscilloscope</h2><button class="btn" id="scopeExpand" title="Open a large oscilloscope">⤢ Expand</button></div>
+      <div id="scopeAway" class="empty-hint" hidden>Open in the large window.</div>
       <div id="scopeBox">
         <div id="scopeBezel">
           <canvas id="scope" width="560" height="420"></canvas>
@@ -191,6 +223,12 @@
               <span class="sk-knob"><button data-sk="t-" aria-label="Less time per division">−</button><b id="skT"></b><button data-sk="t+" aria-label="More time per division">+</button></span>
             </div>
             <div class="sk-row">
+              <i>H-POS</i>
+              <div id="hKnob" role="slider" tabindex="0" aria-label="Horizontal position" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" title="Horizontal position: drag left or right, scroll, or use the arrow keys. Double-click to centre."><span></span></div>
+              <b id="skH"></b>
+              <button data-sk="h0" title="Back to the centre">CENTER</button>
+            </div>
+            <div class="sk-row">
               <i>TRIG</i>
               <button data-sk="src" title="Trigger source"></button>
               <button data-sk="slope" title="Trigger on the rising or falling edge"></button>
@@ -207,6 +245,11 @@
     <h2>Properties</h2>
     <div id="propPanel"><div class="empty-hint">Select a component on the canvas to edit its values, or drag a new one in from the palette on the left. Click twice on the grid to draw a wire (Wire tool), click a pin to start/end on it exactly.</div></div>
   </aside>
+
+  <dialog id="scopeDialog" aria-labelledby="scopeDlgTitle">
+    <div id="scopeDlgHead"><h2 id="scopeDlgTitle">Oscilloscope</h2><button class="btn" id="scopeDlgRun"></button><button class="btn" id="scopeDlgClose">✕ Close</button></div>
+    <div id="scopeDlgBody"></div>
+  </dialog>
 
   <div id="statusBar">
     <span id="statusMsg">Ready.</span>
@@ -502,7 +545,7 @@ const DEFS = {
     label:'Oscilloscope', cat:'Meters', pins:[{name:'CH1',x:0,y:0},{name:'CH2',x:1,y:0},{name:'GND',x:2,y:0}],
     bbox:{x0:-0.6,y0:-2.75,x1:2.6,y1:0.2},
     // v = volts/div, p = position (div), c = coupling, level null = automatic 50 %; auto = scales follow the signal
-    defaults:{run:true, single:false, ch1:true, ch2:true, v1:2, v2:2, p1:0, p2:0, c1:'DC', c2:'DC', tdiv:0.1, src:1, slope:1, level:null, auto:true, autoT:true},
+    defaults:{run:true, single:false, ch1:true, ch2:true, v1:2, v2:2, p1:0, p2:0, c1:'DC', c2:'DC', tdiv:0.1, src:1, slope:1, level:null, auto:true, autoT:true, hpos:0},
     draw(ctx,c){ scopeBody(ctx,c); dot(ctx,0,0); dot(ctx,1,0); dot(ctx,2,0); }
   },
   ammeter: {
@@ -1382,6 +1425,7 @@ function pasteClipboard(){
 }
 
 window.addEventListener('keydown', e=>{
+  if(document.getElementById('scopeDialog').open) return;   // board shortcuts (Delete, R, arrows…) stay off behind the large scope
   const mod = e.ctrlKey || e.metaKey;
   const tag = (document.activeElement && document.activeElement.tagName) || '';
   const typing = tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA';
@@ -1981,15 +2025,20 @@ function scopeView(c){
     t.vdiv = Math.min(1000, niceCeil(Math.max(Math.abs(t.mn),Math.abs(t.mx),1e-3)/room));
     t.pos = traces.length>1 ? (i===0?2:-2) : 0;
   });
-  // edge trigger: the latest crossing with half a screen on both sides, so repeating signals stand still
-  let trig=false, frac=0, i0 = N>=W ? N-W : 0, level=null;
+  // Horizontal position: the trigger point sits hpos divisions right of the centre, i.e. h samples from the left edge.
+  const h = Math.round(W*(0.5+(P.hpos||0)/10)), shift = h-Math.floor(W/2);
+  // edge trigger: the latest crossing that has a full screen of data around it, so repeating signals stand still
+  let trig=false, frac=0, i0 = (N>=W ? N-W : 0)-shift, level=null;
   const s = traces.find(t=>t.ch===P.src);
-  if(s){
-    level = P.level!=null ? P.level : (s.mn+s.mx)/2;
-    if(s.mx-s.mn > 1e-6){
-      const h=Math.floor(W/2), L=level+s.off, d=s.data, up=P.slope>0;
-      for(let k=N-(W-h); k-h>=0 && k>0; k--) if(up ? (d[k-1]<L && d[k]>=L) : (d[k-1]>L && d[k]<=L)){ i0=k-h; frac=(L-d[k-1])/(d[k]-d[k-1])-1; trig=true; break; }
+  if(s) level = P.level!=null ? P.level : (s.mn+s.mx)/2;
+  if(P.run) buf.held = null;
+  if(buf.held){ trig=buf.held.trig; frac=buf.held.frac; i0=buf.held.k-h; }   // stopped: pan and zoom the frozen capture around one fixed point
+  else {
+    if(s && s.mx-s.mn > 1e-6){
+      const L=level+s.off, d=s.data, up=P.slope>0;
+      for(let k=Math.min(N-1,N-(W-h)); k-h>=0 && k>0; k--) if(up ? (d[k-1]<L && d[k]>=L) : (d[k-1]>L && d[k]<=L)){ i0=k-h; frac=(L-d[k-1])/(d[k]-d[k-1])-1; trig=true; break; }
     }
+    if(!P.run) buf.held = {k:i0+h, frac, trig};
   }
   return {N, W, from, per, done, i0, frac, trig, level, src:s, traces};
 }
@@ -2012,14 +2061,17 @@ function scopeMeasure(t, a, b, per){ // samples a..b; rms and average over whole
 }
 function drawScope(){
   pruneScopeBuffers();
-  const c = activeScope(), panel = document.getElementById('scopePanel');
-  panel.hidden = !c; if(!c) return;
+  const c = activeScope(), panel = document.getElementById('scopePanel'), dlg = document.getElementById('scopeDialog');
+  panel.hidden = !c; if(!c){ if(dlg.open) dlg.close(); return; }
   const P = c.props, v = scopeView(c);
   document.getElementById('scopeTitle').textContent = 'Oscilloscope · '+(nameOf(c)||'#'+c.id);
+  document.getElementById('scopeDlgTitle').textContent = document.getElementById('scopeTitle').textContent;
+  document.getElementById('scopeDlgRun').textContent = running ? '⏸ Pause circuit' : '▶ Run circuit';
   syncScopeKeys(c, v);
-  const dpr = window.devicePixelRatio||1, W = scopeCanvas.clientWidth||280, H = scopeCanvas.clientHeight||210;
-  if(scopeCanvas.width!==Math.round(W*dpr) || scopeCanvas.height!==Math.round(H*dpr)){ scopeCanvas.width=Math.round(W*dpr); scopeCanvas.height=Math.round(H*dpr); }
-  const g = sctx; g.setTransform(dpr,0,0,dpr,0,0);
+  const dpr = window.devicePixelRatio||1, cw = scopeCanvas.clientWidth||280, ch = scopeCanvas.clientHeight||210;
+  if(scopeCanvas.width!==Math.round(cw*dpr) || scopeCanvas.height!==Math.round(ch*dpr)){ scopeCanvas.width=Math.round(cw*dpr); scopeCanvas.height=Math.round(ch*dpr); }
+  const z = Math.min(1.7, Math.max(1, cw/420)), W = cw/z, H = ch/z;   // text, markers and traces grow on the large screen
+  const g = sctx; g.setTransform(dpr*z,0,0,dpr*z,0,0);
   const top=14, bot=H-14, left=2, right=W-2, sw=right-left, sh=bot-top, dx=sw/10, dy=sh/8;
   // screen + phosphor vignette
   g.clearRect(0,0,W,H);
@@ -2049,7 +2101,8 @@ function drawScope(){
   if(!v){ centreMsg('Press ▶ Run to start'); return; }
   if(!v.traces.length){ centreMsg('Channel is off'); return; }
   status(v.trig?"Trig'd":'Auto', v.trig?'#3ddc97':'#ffb74d', 50);
-  g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(cx-4,top); g.lineTo(cx+4,top); g.lineTo(cx,top+5); g.closePath(); g.fill();
+  const tx=Math.max(left+4,Math.min(right-4,cx+(P.hpos||0)*dx));   // trigger point marker, parked at the edge when it is off screen
+  g.fillStyle='#ff9f43'; g.beginPath(); g.moveTo(tx-4,top); g.lineTo(tx+4,top); g.lineTo(tx,top+5); g.closePath(); g.fill();
   v.traces.forEach((t,i)=>{
     const col = SCOPE_CH_COLORS[t.ch-1], zeroY = cy - t.pos*dy, Y = val => zeroY - val/t.vdiv*dy;
     // trace with phosphor glow; min/max per pixel column so long time bases stay fast and lose no peaks
@@ -2093,16 +2146,21 @@ function syncScopeKeys(c, v){
     k('c'+ch).textContent = P['c'+ch];
   });
   document.getElementById('skT').textContent = siFmt(P.tdiv,'s');
+  const hp=P.hpos||0, knob=document.getElementById('hKnob');
+  knob.firstElementChild.style.transform = `rotate(${hp*13.5}deg)`;
+  knob.setAttribute('aria-valuenow', hp); knob.setAttribute('aria-valuetext', hp+' divisions');
+  document.getElementById('skH').textContent = (hp>0?'+':'')+siFmt(hp*P.tdiv,'s');
   k('src').textContent='CH'+P.src; k('slope').textContent = P.slope>0?'↑ Rise':'↓ Fall';
 }
 function scopeKey(c, key){
   const P=c.props, v=scopeView(c);
   const manual = ()=>{ if(!P.auto) return; if(v) v.traces.forEach(t=>{ P['v'+t.ch]=t.vdiv; P['p'+t.ch]=t.pos; }); P.auto=false; }; // keep the current picture, then adjust from it
   const clear = ()=>scopeBuffers.delete(c.id);
+  if(/^(src|slope|l50|l[+-])$/.test(key)){ const b=scopeBuffers.get(c.id); if(b) b.held=null; }   // new trigger condition: search again
   if(key==='run'){ P.run=!P.run; P.single=false; if(P.run) clear(); }
   else if(key==='single'){ clear(); P.single=true; P.run=true; }
   else if(key==='auto'){
-    P.auto=true; P.autoT=true; P.level=null; P.slope=1; P.c1=P.c2='DC';
+    P.auto=true; P.autoT=true; P.hpos=0; P.level=null; P.slope=1; P.c1=P.c2='DC';
     const on=[1,2].filter(ch=>pinConnected(c,ch-1)); on.forEach(ch=>P['ch'+ch]=true); if(on.length) P.src=on[0];
     const buf=scopeBuffers.get(c.id);
     if(buf && on.length){ const m=scopeMeasure({data:buf.n[on[0]-1],off:0},0,buf.n[0].length,0); if(m.f && !acPeriod()) P.tdiv=clampTdiv(niceCeil(2/m.f/10)); }
@@ -2113,6 +2171,7 @@ function scopeKey(c, key){
   else if(/^v[12][+-]$/.test(key)){ manual(); const n='v'+key[1]; P[n]=Math.min(1000,Math.max(0.001,step125(P[n],key[2]==='+'?1:-1))); }
   else if(/^p[12][+-]$/.test(key)){ manual(); const n='p'+key[1]; P[n]=Math.max(-4,Math.min(4,P[n]+(key[2]==='+'?0.5:-0.5))); }
   else if(key==='t+'||key==='t-'){ P.autoT=false; P.tdiv=clampTdiv(step125(P.tdiv,key==='t+'?1:-1)); }
+  else if(key==='h0') P.hpos=0;
   else if(key==='src'){ P.src=P.src===1?2:1; P.level=null; }
   else if(key==='slope') P.slope=-P.slope;
   else if(key==='l50') P.level=null;
@@ -2122,6 +2181,31 @@ function scopeKey(c, key){
 document.getElementById('scopeKeys').addEventListener('click', e=>{
   const b=e.target.closest('[data-sk]'), c=activeScope(); if(b && c) scopeKey(c, b.dataset.sk);
 });
+/* ---- horizontal position knob ---- */
+(function(){
+  const el=document.getElementById('hKnob'); let drag=null;
+  const set=v=>{ const c=activeScope(); if(!c) return; c.props.hpos=Math.max(-10,Math.min(10,Math.round(v*20)/20)); drawScope(); };
+  const cur=()=>{ const c=activeScope(); return c ? c.props.hpos||0 : 0; };
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); drag={x:e.clientX,v:cur()}; });
+  el.addEventListener('pointermove',e=>{ if(drag) set(drag.v+(e.clientX-drag.x)/25); });   // 25 px of drag = 1 division
+  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,()=>{ drag=null; }));
+  el.addEventListener('wheel',e=>{ e.preventDefault(); set(cur()+((e.deltaY||e.deltaX)>0?0.2:-0.2)); },{passive:false});
+  el.addEventListener('dblclick',()=>set(0));
+  el.addEventListener('keydown',e=>{
+    const d={ArrowRight:0.2,ArrowUp:0.2,ArrowLeft:-0.2,ArrowDown:-0.2,PageUp:1,PageDown:-1}[e.key];
+    if(d===undefined && e.key!=='Home') return;
+    e.preventDefault(); e.stopPropagation(); set(e.key==='Home'?0:cur()+d);   // must not also nudge the selected part
+  });
+})();
+/* ---- large oscilloscope dialog: the one screen + key panel moves between the sidebar and the dialog ---- */
+(function(){
+  const dlg=document.getElementById('scopeDialog'), box=document.getElementById('scopeBox'), away=document.getElementById('scopeAway'), openBtn=document.getElementById('scopeExpand');
+  openBtn.onclick=()=>{ document.getElementById('scopeDlgBody').appendChild(box); away.hidden=false; openBtn.hidden=true; dlg.showModal(); drawScope(); };
+  document.getElementById('scopeDlgClose').onclick=()=>dlg.close();
+  document.getElementById('scopeDlgRun').onclick=()=>document.getElementById('btnRun').click();
+  dlg.addEventListener('click',e=>{ if(e.target===dlg){ const r=dlg.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dlg.close(); } });
+  dlg.addEventListener('close',()=>{ document.getElementById('scopePanel').appendChild(box); away.hidden=true; openBtn.hidden=false; drawScope(); });
+})();
 // redraw when a scope is added, removed, selected, renamed or rewired while the circuit is not running
 let scopeSig='';
 function watchScope(){
