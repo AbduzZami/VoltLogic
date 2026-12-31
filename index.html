@@ -62,11 +62,6 @@
   #scopeHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:12px;}
   #scopeHead .btn{padding:3px 8px;font-size:11.5px;}
   #scopeAway{padding:0 12px 10px;}
-  #hKnob{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6680,#2a3040 70%);border:1px solid #59637c;box-shadow:0 2px 4px rgba(0,0,0,.5);cursor:ew-resize;touch-action:none;position:relative;}
-  #hKnob span{position:absolute;inset:0;border-radius:50%;}
-  #hKnob span::after{content:'';position:absolute;left:50%;top:3px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:#ff9f43;}
-  #hKnob:focus-visible{outline:2px solid #4da3ff;outline-offset:2px;}
-  #skH{flex:1 0 58px;text-align:center;font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#e7ecf7;white-space:nowrap;}
   /* large oscilloscope: the same screen and keys, moved into a dialog */
   #scopeDialog{width:min(1240px,96vw);height:min(840px,94vh);max-width:none;max-height:none;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);box-sizing:border-box;}
   #scopeDialog[open]{display:flex;flex-direction:column;gap:10px;}
@@ -79,9 +74,7 @@
   #scopeDlgBody #scope{height:100%;aspect-ratio:auto;min-height:0;}
   #scopeDlgBody #scopeKeys{padding:0;gap:12px;overflow-y:auto;}
   #scopeDlgBody #scopeKeys button{min-height:38px;font-size:12px;}
-  #scopeDlgBody .sk-knob b,#scopeDlgBody #skH{font-size:13px;}
-  #scopeDlgBody #hKnob{width:60px;height:60px;}
-  #scopeDlgBody #hKnob span::after{width:4px;height:18px;top:5px;margin-left:-2px;}
+  #scopeDlgBody .sk-knob b{font-size:13px;}
   #scopeDlgBody #scopeLegend{font-size:14px;flex:0 0 auto;padding-top:10px;}
   @media (max-width:820px){
     #scopeDlgBody{overflow-y:auto;}
@@ -224,8 +217,7 @@
             </div>
             <div class="sk-row">
               <i>H-POS</i>
-              <div id="hKnob" role="slider" tabindex="0" aria-label="Horizontal position" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" title="Horizontal position: drag left or right, scroll, or use the arrow keys. Double-click to centre."><span></span></div>
-              <b id="skH"></b>
+              <span class="sk-knob" title="Horizontal position (hold to keep moving)"><button data-sk="h-" aria-label="Move waveform left">◀</button><b id="skH"></b><button data-sk="h+" aria-label="Move waveform right">▶</button></span>
               <button data-sk="h0" title="Back to the centre">CENTER</button>
             </div>
             <div class="sk-row">
@@ -2146,9 +2138,7 @@ function syncScopeKeys(c, v){
     k('c'+ch).textContent = P['c'+ch];
   });
   document.getElementById('skT').textContent = siFmt(P.tdiv,'s');
-  const hp=P.hpos||0, knob=document.getElementById('hKnob');
-  knob.firstElementChild.style.transform = `rotate(${hp*13.5}deg)`;
-  knob.setAttribute('aria-valuenow', hp); knob.setAttribute('aria-valuetext', hp+' divisions');
+  const hp=P.hpos||0;
   document.getElementById('skH').textContent = (hp>0?'+':'')+siFmt(hp*P.tdiv,'s');
   k('src').textContent='CH'+P.src; k('slope').textContent = P.slope>0?'↑ Rise':'↓ Fall';
 }
@@ -2172,6 +2162,7 @@ function scopeKey(c, key){
   else if(/^p[12][+-]$/.test(key)){ manual(); const n='p'+key[1]; P[n]=Math.max(-4,Math.min(4,P[n]+(key[2]==='+'?0.5:-0.5))); }
   else if(key==='t+'||key==='t-'){ P.autoT=false; P.tdiv=clampTdiv(step125(P.tdiv,key==='t+'?1:-1)); }
   else if(key==='h0') P.hpos=0;
+  else if(/^h{1,2}[+-]$/.test(key)){ const d=(key.length===3?0.1:0.5)*(key.endsWith('+')?1:-1); P.hpos=Math.max(-10,Math.min(10,Math.round(((P.hpos||0)+d)*10)/10)); }
   else if(key==='src'){ P.src=P.src===1?2:1; P.level=null; }
   else if(key==='slope') P.slope=-P.slope;
   else if(key==='l50') P.level=null;
@@ -2181,21 +2172,16 @@ function scopeKey(c, key){
 document.getElementById('scopeKeys').addEventListener('click', e=>{
   const b=e.target.closest('[data-sk]'), c=activeScope(); if(b && c) scopeKey(c, b.dataset.sk);
 });
-/* ---- horizontal position knob ---- */
+/* ---- hold ◀ or ▶ to keep the waveform moving ---- */
 (function(){
-  const el=document.getElementById('hKnob'); let drag=null;
-  const set=v=>{ const c=activeScope(); if(!c) return; c.props.hpos=Math.max(-10,Math.min(10,Math.round(v*20)/20)); drawScope(); };
-  const cur=()=>{ const c=activeScope(); return c ? c.props.hpos||0 : 0; };
-  el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); drag={x:e.clientX,v:cur()}; });
-  el.addEventListener('pointermove',e=>{ if(drag) set(drag.v+(e.clientX-drag.x)/25); });   // 25 px of drag = 1 division
-  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,()=>{ drag=null; }));
-  el.addEventListener('wheel',e=>{ e.preventDefault(); set(cur()+((e.deltaY||e.deltaX)>0?0.2:-0.2)); },{passive:false});
-  el.addEventListener('dblclick',()=>set(0));
-  el.addEventListener('keydown',e=>{
-    const d={ArrowRight:0.2,ArrowUp:0.2,ArrowLeft:-0.2,ArrowDown:-0.2,PageUp:1,PageDown:-1}[e.key];
-    if(d===undefined && e.key!=='Home') return;
-    e.preventDefault(); e.stopPropagation(); set(e.key==='Home'?0:cur()+d);   // must not also nudge the selected part
+  let wait=0, rep=0, held=false; const keys=document.getElementById('scopeKeys');
+  const stop=()=>{ clearTimeout(wait); clearInterval(rep); };
+  keys.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('[data-sk="h-"],[data-sk="h+"]'); held=false; if(!b || e.button) return;
+    stop(); wait=setTimeout(()=>{ held=true; rep=setInterval(()=>{ const c=activeScope(); if(c) scopeKey(c,'h'+b.dataset.sk); },40); },350);
   });
+  ['pointerup','pointercancel','blur'].forEach(t=>window.addEventListener(t,stop));
+  keys.addEventListener('click',e=>{ if(held){ held=false; e.stopImmediatePropagation(); } },true);   // the release after a hold is not another click
 })();
 /* ---- large oscilloscope dialog: the one screen + key panel moves between the sidebar and the dialog ---- */
 (function(){
